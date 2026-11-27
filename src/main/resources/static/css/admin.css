@@ -1,0 +1,1636 @@
+
+/* LABZIMMET — ADMIN PANEL */
+
+:root {
+    --adm-ink: #173d43;
+    --adm-accent: #116e64;
+    --adm-muted: #4d666a;
+    --adm-border: #d7e3de;
+    --adm-bg: #f6f8f7;
+}
+
+body {
+    background: var(--adm-bg);
+    color: var(--adm-ink);
+}
+
+.adm-container {
+    width: calc(100% - 48px);
+    max-width: 1440px;
+    margin-inline: auto;
+}
+
+/* NAVIGATION */
+
+.adm-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-nav {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.adm-nav .brand {
+    font-size: 25px;
+    white-space: nowrap;
+}
+
+.adm-nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.adm-nav-links a {
+    color: var(--adm-muted);
+    font-size: 15px;
+}
+
+.adm-nav-links a:hover,
+.adm-nav-links a[aria-current="page"] {
+    color: var(--adm-accent);
+}
+
+.adm-nav-links a[aria-current="page"] {
+    font-weight: 700;
+}
+
+/* PAGE */
+
+.adm-page {
+    padding-block: 22px 64px;
+}
+
+/* COMPACT HERO */
+
+.adm-hero {
+    padding: 19px 28px;
+    background: var(--adm-ink);
+    border-radius: 11px;
+    color: #ffffff;
+}
+
+.adm-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #afe5d6;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.adm-hero h1 {
+    margin: 0 0 5px;
+    color: #ffffff;
+    font-size: clamp(30px, 3vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+}
+
+.adm-hero p {
+    margin: 0;
+    color: #e0efeb;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+/* WORKSPACE FILTER */
+
+.adm-context {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+
+    margin-top: 16px;
+    padding: 20px 24px;
+
+    background: #ffffff;
+    border: 1px solid var(--adm-border);
+    border-radius: 11px;
+}
+
+.adm-context-title h2 {
+    margin: 0 0 5px;
+    font-size: 23px;
+}
+
+.adm-context-title p {
+    margin: 0;
+    color: var(--adm-muted);
+    font-size: 15px;
+}
+
+.adm-context-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px;
+}
+
+.adm-field {
+    min-width: 0;
+}
+
+.adm-field label,
+.adm-form-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* MATCHED INPUT STYLING */
+
+.adm-control {
+    position: relative;
+}
+
+.adm-control--select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 17px;
+
+    width: 8px;
+    height: 8px;
+
+    border-right: 2px solid #37645d;
+    border-bottom: 2px solid #37645d;
+
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+.adm-control input,
+.adm-control select,
+.adm-form-field input:not([type="file"]) {
+    display: block;
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 11px 14px;
+
+    border: 1.5px solid #8cb3a7;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: var(--adm-ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.adm-control input,
+.adm-control select {
+    padding-right: 42px;
+}
+
+.adm-control select,
+.adm-control input[list] {
+    appearance: none;
+}
+
+.adm-control input[list]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+}
+
+.adm-control select:disabled,
+.adm-form-field input:disabled {
+    background: #eff3f1;
+    border-color: #cbd8d2;
+    color: #788985;
+    cursor: not-allowed;
+}
+
+.adm-control input:focus-visible,
+.adm-control select:focus-visible,
+.adm-form-field input:focus-visible {
+    outline: 3px solid rgba(20, 123, 112, 0.28);
+    outline-offset: 2px;
+    border-color: var(--adm-accent);
+}
+
+/* MAIN WORKSPACE */
+
+.adm-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+    align-items: start;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.adm-inventory,
+.adm-create {
+    min-width: 0;
+    padding: 25px;
+
+    background: #ffffff;
+    border: 1px solid var(--adm-border);
+    border-radius: 12px;
+}
+
+.adm-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-section-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+
+    color: var(--adm-accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.adm-section-heading h2 {
+    margin: 0;
+    font-size: clamp(23px, 2.2vw, 29px);
+    line-height: 1.25;
+}
+
+/* EQUIPMENT COUNTER */
+
+.adm-count {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 6px 12px;
+
+    background: #edf5f2;
+    border: 1px solid #d0e3da;
+    border-radius: 7px;
+
+    color: #315c53;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* EMPTY STATE */
+
+.adm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 190px;
+    padding: 26px 20px;
+    text-align: center;
+}
+
+.adm-empty svg {
+    width: 48px;
+    height: 48px;
+    padding: 10px;
+
+    background: #eef5f1;
+    border-radius: 12px;
+    color: var(--adm-accent);
+}
+
+.adm-empty h3 {
+    margin: 4px 0 0;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.adm-empty p {
+    max-width: 390px;
+    margin: 0;
+
+    color: var(--adm-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* INVENTORY ROWS */
+
+.adm-equipment-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+
+    padding: 20px 0;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-equipment-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.adm-item-image {
+    display: block;
+    width: 96px;
+    height: 96px;
+
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid #e1eae6;
+    border-radius: 9px;
+}
+
+.adm-item-name {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.adm-item-meta {
+    margin: 0;
+    font-size: 15px;
+    color: var(--adm-muted);
+    line-height: 1.5;
+}
+
+/* STOCK CONTROLS */
+
+.adm-stock-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-stock-action input {
+    box-sizing: border-box;
+    width: 68px;
+    min-height: 46px;
+    padding: 8px;
+
+    border: 1px solid #a8c1b8;
+    border-radius: 7px;
+
+    font: inherit;
+    font-size: 16px;
+    text-align: center;
+}
+
+.adm-stock-action button,
+.adm-primary-button {
+    min-height: 46px;
+    padding: 10px 16px;
+
+    background: var(--adm-accent);
+    border: 0;
+    border-radius: 8px;
+
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-stock-action button:hover,
+.adm-primary-button:hover:not(:disabled) {
+    background: #0b574f;
+}
+
+.adm-primary-button:disabled {
+    background: #9dbbb2;
+    cursor: not-allowed;
+}
+
+/* EQUIPMENT FORM */
+
+.adm-create fieldset {
+    padding: 0;
+    margin: 20px 0 0;
+    border: 0;
+    min-width: 0;
+}
+
+.adm-form-field {
+    margin-bottom: 18px;
+}
+
+.adm-form-field input:not([type="file"]) {
+    padding-right: 14px;
+}
+
+.adm-create fieldset:disabled .adm-form-field label {
+    color: #71847e;
+}
+
+/* FORM LOCK NOTICE */
+
+.adm-form-lock {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px;
+    margin-top: 18px;
+
+    background: #f0f5f2;
+    border: 1px solid #cddfd5;
+    border-radius: 9px;
+}
+
+.adm-form-lock[hidden] {
+    display: none;
+}
+
+.adm-form-lock svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    color: #346c5b;
+}
+
+.adm-form-lock p {
+    margin: 0;
+    color: #355b51;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+/* CUSTOM DROPZONE */
+
+.adm-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.adm-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 150px;
+    padding: 20px;
+
+    background: #f5faf7;
+    border: 2px dashed #9ac2b3;
+    border-radius: 11px;
+
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 150ms, background 150ms;
+}
+
+.adm-dropzone svg {
+    width: 34px;
+    height: 34px;
+    color: var(--adm-accent);
+}
+
+.adm-dropzone strong {
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.adm-dropzone span {
+    color: var(--adm-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.adm-dropzone:hover:not(.is-disabled),
+.adm-dropzone.is-dragover {
+    background: #e9f4ed;
+    border-color: var(--adm-accent);
+}
+
+.adm-dropzone:focus-visible {
+    outline: 3px solid #278e80;
+    outline-offset: 3px;
+}
+
+.adm-dropzone.is-disabled {
+    background: #f1f3f2;
+    border-color: #cad8d1;
+    color: #7c9088;
+    cursor: not-allowed;
+}
+
+.adm-dropzone.is-disabled svg,
+.adm-dropzone.is-disabled span {
+    color: #7c9088;
+}
+
+/* PHOTO PREVIEW */
+
+.adm-preview {
+    display: block;
+    width: 100%;
+    max-height: 190px;
+    margin-top: 12px;
+
+    object-fit: contain;
+    background: #f5f8f6;
+    border: 1px solid var(--adm-border);
+    border-radius: 9px;
+}
+
+.adm-preview[hidden] {
+    display: none;
+}
+
+/* SUBMIT BUTTON */
+
+.adm-primary-button {
+    width: 100%;
+    min-height: 50px;
+    font-size: 17px;
+}
+
+/* FEEDBACK */
+
+.adm-feedback {
+    min-height: 1.5em;
+    margin: 15px 0 0;
+
+    color: #126044;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.adm-feedback.is-error {
+    color: #a32a27;
+}
+
+/* DEMO INFORMATION */
+
+.adm-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    margin-top: 20px;
+    padding: 17px 20px;
+
+    background: #edf4f1;
+    border: 1px solid #cbded5;
+    border-radius: 10px;
+}
+
+.adm-disclaimer svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    color: var(--adm-accent);
+}
+
+.adm-disclaimer p {
+    margin: 0;
+    color: #3b625a;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ACCESSIBILITY */
+
+.adm-nav a:focus-visible,
+.adm-stock-action input:focus-visible,
+.adm-stock-action button:focus-visible,
+.adm-primary-button:focus-visible {
+    outline: 3px solid #278e80;
+    outline-offset: 3px;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .adm-context {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .adm-container {
+        width: calc(100% - 28px);
+    }
+
+    .adm-nav {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px 0;
+    }
+
+    .adm-nav-links {
+        gap: 12px 18px;
+    }
+
+    .adm-hero {
+        padding: 20px;
+    }
+
+    .adm-hero h1 {
+        font-size: 32px;
+    }
+
+    .adm-context {
+        padding: 18px;
+        gap: 16px;
+    }
+
+    .adm-context-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-inventory,
+    .adm-create {
+        padding: 20px;
+    }
+
+    .adm-equipment-row {
+        grid-template-columns: 68px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .adm-item-image {
+        width: 68px;
+        height: 68px;
+    }
+
+    .adm-stock-action {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+
+    .adm-disclaimer {
+        padding: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-dropzone {
+        transition: none;
+    }
+}
+
+/* ========================================
+   ADMIN RESERVATION REQUESTS
+   ======================================== */
+
+.adm-requests {
+    margin-top: 20px;
+    padding: 25px;
+
+    background: #ffffff;
+    border: 1px solid var(--adm-border);
+    border-radius: 12px;
+}
+
+.adm-requests-list {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 430px), 1fr)
+    );
+    gap: 18px;
+    margin-top: 22px;
+}
+
+/* Reservation card */
+.adm-request-card {
+    padding: 22px;
+
+    background: #ffffff;
+    border: 1px solid #dce7e2;
+    border-radius: 11px;
+
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.adm-request-card:hover {
+    border-color: #a0c9bc;
+    box-shadow: 0 5px 18px rgba(23, 61, 67, 0.06);
+}
+
+/* Top section */
+.adm-request-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.adm-request-code {
+    display: block;
+    margin-bottom: 7px;
+
+    color: #6b8580;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.adm-request-top h3 {
+    margin: 0;
+
+    color: #173d43;
+    font-size: 21px;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Pending status */
+.adm-request-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 9px 16px;
+
+    background: #fff0d6;
+    color: #9b5800;
+
+    border-radius: 999px;
+
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Reservation information */
+.adm-request-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr;
+
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 19px;
+
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-request-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.adm-request-details span {
+    color: #66807c;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.adm-request-details strong {
+    color: #173d43;
+    font-size: 17px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.adm-request-device small {
+    color: #66807c;
+    font-size: 14px;
+}
+
+/* No pending requests */
+.adm-requests-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.adm-requests-empty h3 {
+    margin: 0 0 10px;
+    color: #173d43;
+    font-size: 20px;
+}
+
+.adm-requests-empty p {
+    margin: 0;
+    color: #66807c;
+    font-size: 15px;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+
+    .adm-requests {
+        padding: 18px;
+    }
+
+    .adm-request-card {
+        padding: 17px;
+    }
+
+    .adm-request-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-request-device {
+        grid-column: 1 / -1;
+    }
+
+    .adm-request-top h3 {
+        font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-request-card {
+        transition: none;
+    }
+}
+
+/* ========================================
+   ADMIN RESERVATION ACTIONS
+   ======================================== */
+
+.adm-request-actions {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 22px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-approve-form {
+    display: flex;
+    flex: 1 1 340px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.adm-approve-form label {
+    width: 100%;
+    color: #355b55;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.adm-approve-form select {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 46px;
+    padding: 9px 12px;
+
+    background: #ffffff;
+    border: 1px solid #a9c7bd;
+    border-radius: 8px;
+
+    color: #173d43;
+    font: inherit;
+    font-size: 15px;
+}
+
+.adm-approve-button,
+.adm-reject-button {
+    min-height: 46px;
+    padding: 10px 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+/* Approve button */
+.adm-approve-button {
+    background: #16805c;
+}
+
+.adm-approve-button:hover:not(:disabled) {
+    background: #0c6044;
+}
+
+.adm-approve-button:disabled {
+    background: #9cbbb0;
+    cursor: not-allowed;
+}
+
+/* Reject button */
+.adm-reject-button {
+    background: #c44b45;
+}
+
+.adm-reject-button:hover {
+    background: #a73530;
+}
+
+/* Server feedback */
+.adm-action-message {
+    padding: 12px 16px;
+    margin: 16px 0;
+
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.adm-action-message--success {
+    color: #176245;
+    background: #e6f5ed;
+    border-left: 4px solid #16805c;
+}
+
+.adm-action-message--error {
+    color: #992b24;
+    background: #fff0ed;
+    border-left: 4px solid #c44b45;
+}
+
+.adm-no-units {
+    margin: 12px 0 0;
+    color: #9b5800;
+    font-size: 14px;
+}
+
+.adm-approve-form select:focus-visible,
+.adm-approve-button:focus-visible,
+.adm-reject-button:focus-visible {
+    outline: 3px solid #63b7a0;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .adm-request-actions,
+    .adm-approve-form {
+        align-items: stretch;
+    }
+
+    .adm-approve-form select {
+        flex-basis: 100%;
+    }
+
+    .adm-approve-button,
+    .adm-reject-button {
+        width: 100%;
+    }
+
+    .adm-reject-form {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-approve-button,
+    .adm-reject-button {
+        transition: none;
+    }
+}
+/* Admin reservation action controls: loaded AFTER admin.css */
+
+.adm-request-actions {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-approve-form {
+    display: flex;
+    flex: 1 1 340px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.adm-approve-form label {
+    width: 100%;
+    color: #355b55;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.adm-approve-form select {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 46px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #a9c7bd;
+    border-radius: 8px;
+    color: #173d43;
+    font: inherit;
+    font-size: 15px;
+}
+
+.adm-approve-button,
+.adm-reject-button {
+    min-height: 46px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.adm-approve-button { background: #16805c; }
+.adm-approve-button:hover:not(:disabled) { background: #0c6044; }
+.adm-approve-button:disabled {
+    background: #9cbbb0;
+    cursor: not-allowed;
+}
+.adm-reject-button { background: #c44b45; }
+.adm-reject-button:hover { background: #a73530; }
+
+.adm-action-message {
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.adm-action-message--success {
+    color: #176245;
+    background: #e6f5ed;
+    border-left: 4px solid #16805c;
+}
+
+.adm-action-message--error {
+    color: #992b24;
+    background: #fff0ed;
+    border-left: 4px solid #c44b45;
+}
+
+.adm-no-units {
+    margin: 12px 0 0;
+    color: #9b5800;
+    font-size: 14px;
+}
+
+.adm-approve-form select:focus-visible,
+.adm-approve-button:focus-visible,
+.adm-reject-button:focus-visible {
+    outline: 3px solid #63b7a0;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .adm-request-actions,
+    .adm-approve-form {
+        align-items: stretch;
+    }
+    .adm-approve-form select {
+        flex-basis: 100%;
+    }
+    .adm-approve-button,
+    .adm-reject-button,
+    .adm-reject-form {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-approve-button,
+    .adm-reject-button {
+        transition: none;
+    }
+}
+
+/* Reservation history: stable status colors and compact spacing. */
+.adm-requests--history .adm-requests-list { margin-top: 20px; }
+.adm-request-status--approved,
+.adm-request-status--returned {
+    background: #e4f5ec;
+    color: #146b4a;
+}
+.adm-request-status--rejected,
+.adm-request-status--cancelled {
+    background: #ffebea;
+    color: #a3312c;
+}
+.adm-request-status--checked_out {
+    background: #e6f0ff;
+    color: #2457a0;
+}
+
+/* =========================================
+   ADMIN RESERVATION ACTIONS
+   ========================================= */
+
+.adm-request-actions {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 22px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e4ebe8;
+}
+
+/* Approve form */
+
+.adm-approve-form {
+    display: flex;
+    flex: 1 1 340px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.adm-approve-form label {
+    width: 100%;
+    color: #355b55;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.adm-approve-form select {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 46px;
+
+    padding: 9px 12px;
+
+    background: #ffffff;
+    border: 1px solid #a9c7bd;
+    border-radius: 8px;
+
+    color: #173d43;
+    font: inherit;
+    font-size: 15px;
+}
+
+/* Approve and reject buttons */
+
+.adm-approve-button,
+.adm-reject-button {
+    min-height: 46px;
+    padding: 10px 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background-color 150ms ease;
+}
+
+.adm-approve-button {
+    background: #16805c;
+}
+
+.adm-approve-button:hover:not(:disabled) {
+    background: #0c6044;
+}
+
+.adm-approve-button:disabled {
+    background: #9cbbb0;
+    cursor: not-allowed;
+}
+
+.adm-reject-button {
+    background: #c44b45;
+}
+
+.adm-reject-button:hover {
+    background: #a73530;
+}
+
+/* Server feedback */
+
+.adm-action-message {
+    padding: 12px 16px;
+    margin: 16px 0;
+
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.adm-action-message--success {
+    color: #176245;
+    background: #e6f5ed;
+    border-left: 4px solid #16805c;
+}
+
+.adm-action-message--error {
+    color: #992b24;
+    background: #fff0ed;
+    border-left: 4px solid #c44b45;
+}
+
+.adm-no-units {
+    margin: 12px 0 0;
+    color: #9b5800;
+    font-size: 14px;
+}
+
+/* Focus accessibility */
+
+.adm-approve-form select:focus-visible,
+.adm-approve-button:focus-visible,
+.adm-reject-button:focus-visible {
+    outline: 3px solid #63b7a0;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   RESERVATION HISTORY STATUS COLORS
+   ========================================= */
+
+.adm-requests--history .adm-requests-list {
+    margin-top: 20px;
+}
+
+/* Approved and returned */
+
+.adm-request-status--approved,
+.adm-request-status--returned {
+    background: #e4f5ec;
+    color: #146b4a;
+}
+
+/* Rejected and cancelled */
+
+.adm-request-status--rejected,
+.adm-request-status--cancelled {
+    background: #ffebea;
+    color: #a3312c;
+}
+
+/* Checked out */
+
+.adm-request-status--checked_out {
+    background: #e6f0ff;
+    color: #2457a0;
+}
+
+/* =========================================
+   PHYSICAL HANDOVER AND RETURN
+   ========================================= */
+
+.adm-handover-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 20px;
+    padding-top: 18px;
+
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-handover-hint {
+    flex: 1 1 290px;
+    margin: 0;
+
+    color: #4d666a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.adm-handover-actions form {
+    margin: 0;
+}
+
+/* Delivery and return buttons */
+
+.adm-checkout-button,
+.adm-return-button {
+    min-height: 44px;
+    min-width: 122px;
+    padding: 10px 18px;
+
+    border: 0;
+    border-radius: 8px;
+
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background-color 150ms ease;
+}
+
+/* Teslim Et */
+
+.adm-checkout-button {
+    background: #2457a0;
+}
+
+.adm-checkout-button:hover {
+    background: #19467f;
+}
+
+/* İade Al */
+
+.adm-return-button {
+    background: #116e64;
+}
+
+.adm-return-button:hover {
+    background: #0b574f;
+}
+
+.adm-checkout-button:focus-visible,
+.adm-return-button:focus-visible {
+    outline: 3px solid #63b7a0;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .adm-request-actions,
+    .adm-approve-form {
+        align-items: stretch;
+    }
+
+    .adm-approve-form select {
+        flex-basis: 100%;
+    }
+
+    .adm-approve-button,
+    .adm-reject-button,
+    .adm-reject-form {
+        width: 100%;
+    }
+
+    .adm-handover-actions form,
+    .adm-checkout-button,
+    .adm-return-button {
+        width: 100%;
+    }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .adm-approve-button,
+    .adm-reject-button,
+    .adm-checkout-button,
+    .adm-return-button {
+        transition: none;
+    }
+}
+
+/* Disabled inventory controls */
+.adm-stock-action button:disabled {
+    background-color: #b3c6bf;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.adm-stock-action input:disabled {
+    background-color: #f0f3f2;
+    color: #6b7f79;
+    cursor: not-allowed;
+}
+
+/* Equipment photo upload */
+
+.adm-photo-upload-button {
+    display: inline-flex;
+    align-items: center;
+
+    margin-top: 8px;
+    padding: 3px 0;
+
+    background: transparent;
+    border: none;
+
+    color: #116e64;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.adm-photo-upload-button:hover {
+    color: #084b43;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.adm-photo-upload-button:disabled {
+    color: #809b93;
+    cursor: wait;
+}
+
+.adm-photo-upload-button:focus-visible {
+    outline: 2px solid #116e64;
+    outline-offset: 4px;
+}
+
+/* Step 74.6 - Inline equipment editing */
+
+.adm-edit-button {
+    margin: 5px 0 0 14px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: #116e64;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-edit-button:hover {
+    text-decoration: underline;
+}
+
+.adm-inline-editor {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 360px);
+    margin-top: 14px;
+    padding: 15px;
+    border: 1px solid #d5e5df;
+    border-radius: 10px;
+    background: #f7faf9;
+}
+
+.adm-inline-editor[hidden] {
+    display: none !important;
+}
+
+.adm-inline-editor label {
+    display: grid;
+    gap: 6px;
+    color: #294c4b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.adm-inline-editor input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #adc8bd;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #183e43;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.adm-inline-editor input:focus {
+    outline: 2px solid #90cabb;
+    outline-offset: 1px;
+}
+
+.adm-inline-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.adm-edit-save,
+.adm-edit-cancel {
+    min-height: 37px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-edit-save {
+    border: 1px solid #116e64;
+    background: #116e64;
+    color: #ffffff;
+}
+
+.adm-edit-cancel {
+    border: 1px solid #cadbd4;
+    background: #ffffff;
+    color: #466762;
+}
+
+.adm-edit-button:disabled,
+.adm-edit-save:disabled,
+.adm-edit-cancel:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* LabZimmet — Admin section navigation */
+
+.adm-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 26px 0 28px;
+    padding: 5px;
+    border: 1px solid #dce8e3;
+    border-radius: 12px;
+    background: #edf4f1;
+}
+
+.adm-subnav a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 43px;
+    padding: 10px 19px;
+    border-radius: 8px;
+    color: #536e6b;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+}
+
+.adm-subnav a:hover:not(.is-current) {
+    background: #dfece6;
+    color: #164f49;
+}
+
+.adm-subnav a.is-current {
+    background: #ffffff;
+    color: #086a61;
+    box-shadow: 0 1px 5px rgba(20, 63, 57, 0.10);
+}
+
+.adm-subnav a:focus-visible {
+    outline: 3px solid #76c5b2;
+    outline-offset: 2px;
+}
+
+/* Keep equipment image aligned when edit form opens */
+.adm-equipment-row {
+    align-items: start;
+}
+
+@media (max-width: 600px) {
+    .adm-subnav {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .adm-subnav a {
+        flex: 1 1 150px;
+        padding: 10px 12px;
+        text-align: center;
+        font-size: 13px;
+    }
+}

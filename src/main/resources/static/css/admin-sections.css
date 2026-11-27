@@ -1,0 +1,1121 @@
+
+/* LabZimmet - Admin page navigation */
+
+.adm-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 24px 0 30px;
+    padding: 5px;
+    background: #edf4f1;
+    border: 1px solid #dce8e3;
+    border-radius: 12px;
+}
+
+.adm-subnav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    color: #526d6a;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.adm-subnav a:hover:not(.is-current) {
+    background: #dfece6;
+    color: #164f49;
+}
+
+.adm-subnav a.is-current {
+    background: #ffffff;
+    color: #086a61;
+    box-shadow: 0 1px 5px rgba(20, 63, 57, 0.10);
+}
+
+/* Each inventory page uses the full width */
+
+.adm-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.adm-workspace .adm-pane-hidden {
+    display: none !important;
+}
+
+.adm-workspace .adm-inventory {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.adm-workspace .adm-create {
+    width: 100%;
+    max-width: 780px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.adm-create .adm-form-field {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 768px) {
+    .adm-subnav {
+        width: 100%;
+    }
+
+    .adm-subnav a {
+        flex: 1 1 135px;
+    }
+
+    .adm-workspace .adm-create {
+        max-width: 100%;
+    }
+}
+
+/* =========================================
+   LabZimmet — Professional Create Page
+   Step 74.9
+   ========================================= */
+
+/* Give the create form the full content width */
+.adm-workspace .adm-create {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Spacious panel */
+.adm-workspace .adm-create {
+    padding: 28px 32px;
+}
+
+/* Two-column form */
+.adm-create #admEquipmentFields {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    column-gap: 28px;
+    row-gap: 22px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Each field fits its grid column */
+.adm-create #admEquipmentFields > .adm-form-field {
+    min-width: 0;
+    margin: 0;
+}
+
+/* Consistent labels */
+.adm-create .adm-form-field label {
+    display: block;
+    margin-bottom: 9px;
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+/* Comfortable inputs */
+.adm-create .adm-form-field input[type="text"],
+.adm-create .adm-form-field input[type="number"] {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 14px;
+    box-sizing: border-box;
+
+    font-size: 15px;
+    border-radius: 9px;
+}
+
+/* Better photo upload area */
+.adm-create .adm-dropzone {
+    min-height: 150px;
+    box-sizing: border-box;
+
+    padding: 22px;
+    border-radius: 11px;
+}
+
+/* Image preview */
+.adm-create .adm-preview {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+
+    margin-top: 12px;
+    border-radius: 10px;
+}
+
+/* Submit button spans the entire form */
+.adm-create #admSubmitButton {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    min-height: 49px;
+
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 9px;
+}
+
+/* Feedback under form */
+.adm-create #admFeedback {
+    margin-top: 18px;
+}
+
+/* Tablet and mobile */
+@media (max-width: 850px) {
+
+    .adm-workspace .adm-create {
+        padding: 22px;
+    }
+
+    .adm-create #admEquipmentFields {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .adm-create #admSubmitButton {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .adm-workspace .adm-create {
+        padding: 18px;
+    }
+
+    .adm-create .adm-dropzone {
+        min-height: 130px;
+    }
+}
+
+/* =========================================
+   LabZimmet — Equipment List Layout
+   Step 75.0
+   ========================================= */
+
+/* Stable equipment row */
+.adm-equipment-row {
+    display: grid;
+    grid-template-columns:
+        96px
+        minmax(0, 1fr)
+        auto;
+
+    column-gap: 20px;
+    row-gap: 14px;
+
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Equipment image stays at the top */
+.adm-equipment-row > .adm-item-image {
+    grid-column: 1;
+    grid-row: 1;
+
+    width: 96px;
+    height: 96px;
+
+    object-fit: contain;
+    align-self: center;
+    border-radius: 9px;
+}
+
+/* Information */
+.adm-equipment-row > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+/* Clear equipment name */
+.adm-equipment-row .adm-item-name {
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 700;
+}
+
+/* Readable secondary information */
+.adm-equipment-row .adm-item-meta {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Stock action stays on the right */
+.adm-equipment-row > .adm-stock-action {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+}
+
+/* Full-width editor below the row */
+.adm-equipment-row > .adm-inline-editor {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px 20px;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    margin: 4px 0 0;
+    padding: 20px 22px;
+
+    box-sizing: border-box;
+
+    background: #f7faf9;
+    border: 1px solid #d5e5df;
+    border-radius: 11px;
+}
+
+/* Editor stays hidden until requested */
+.adm-equipment-row > .adm-inline-editor[hidden] {
+    display: none !important;
+}
+
+/* Editor fields */
+.adm-equipment-row .adm-inline-editor label {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    font-size: 14px;
+}
+
+/* Editor inputs */
+.adm-equipment-row .adm-inline-editor input {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+/* Save and cancel buttons */
+.adm-equipment-row .adm-inline-editor-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+
+    .adm-equipment-row {
+        grid-template-columns:
+            80px
+            minmax(0, 1fr);
+        column-gap: 14px;
+    }
+
+    .adm-equipment-row > .adm-item-image {
+        width: 80px;
+        height: 80px;
+    }
+
+    .adm-equipment-row > .adm-stock-action {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .adm-equipment-row > .adm-inline-editor {
+        grid-row: 3;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    .adm-equipment-row {
+        grid-template-columns:
+            72px
+            minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .adm-equipment-row > .adm-item-image {
+        width: 72px;
+        height: 72px;
+    }
+
+    .adm-equipment-row > .adm-inline-editor {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .adm-equipment-row .adm-inline-editor-actions {
+        grid-column: 1;
+    }
+}
+
+/* Equipment list — wider, more readable */
+
+.adm-page .adm-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+}
+
+.adm-page .adm-workspace > .adm-inventory {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+.adm-equipment-row .adm-item-name {
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+.adm-equipment-row .adm-item-meta {
+    font-size: 14px;
+}
+
+.adm-equipment-row .adm-photo-upload-button,
+.adm-equipment-row .adm-edit-button {
+    font-size: 14px;
+}
+
+/* =========================================
+   LabZimmet — Unified Action Colors
+   ========================================= */
+
+.adm-page {
+    --adm-accent: #116e64;
+    --adm-accent-hover: #0b554d;
+    --adm-accent-soft: #eaf5f1;
+}
+
+/* Photo button */
+.adm-equipment-row .adm-photo-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 34px;
+    margin: 8px 6px 0 0;
+    padding: 7px 15px;
+
+    border: 1px solid var(--adm-accent);
+    border-radius: 999px;
+
+    background: var(--adm-accent);
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+.adm-equipment-row
+.adm-photo-upload-button:hover:not(:disabled) {
+    background: var(--adm-accent-hover);
+    border-color: var(--adm-accent-hover);
+    color: #ffffff;
+}
+
+/* Edit button */
+.adm-equipment-row .adm-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 34px;
+    margin: 8px 0 0;
+    padding: 7px 15px;
+
+    border: 1px solid var(--adm-accent);
+    border-radius: 999px;
+
+    background: #ffffff;
+    color: var(--adm-accent);
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.adm-equipment-row
+.adm-edit-button:hover:not(:disabled) {
+    background: var(--adm-accent-soft);
+    color: var(--adm-accent-hover);
+}
+
+/* Admin navigation */
+.adm-page .adm-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: fit-content;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.adm-page .adm-subnav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 8px 18px;
+
+    border: 1px solid #b8d7cc;
+    border-radius: 999px;
+
+    background: #ffffff;
+    color: var(--adm-accent);
+
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+
+    box-shadow: none;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+.adm-page .adm-subnav a:hover:not(.is-current) {
+    background: var(--adm-accent-soft);
+    border-color: var(--adm-accent);
+    color: var(--adm-accent-hover);
+}
+
+.adm-page .adm-subnav a.is-current {
+    background: var(--adm-accent);
+    border-color: var(--adm-accent);
+    color: #ffffff;
+}
+
+.adm-page .adm-subnav a.is-current:hover {
+    background: var(--adm-accent-hover);
+    border-color: var(--adm-accent-hover);
+    color: #ffffff;
+}
+
+/* Keyboard focus */
+.adm-page .adm-subnav a:focus-visible,
+.adm-equipment-row .adm-photo-upload-button:focus-visible,
+.adm-equipment-row .adm-edit-button:focus-visible {
+    outline: 3px solid #7ac7b5;
+    outline-offset: 2px;
+}
+
+/* Disabled buttons */
+.adm-equipment-row .adm-photo-upload-button:disabled,
+.adm-equipment-row .adm-edit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .adm-page .adm-subnav {
+        width: 100%;
+    }
+
+    .adm-page .adm-subnav a {
+        flex: 1 1 auto;
+        padding: 9px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-page .adm-subnav a,
+    .adm-equipment-row .adm-photo-upload-button,
+    .adm-equipment-row .adm-edit-button {
+        transition: none;
+    }
+}
+
+/* =========================================
+   LabZimmet — Integrated Equipment Editor
+   ========================================= */
+
+/* Right-side controls */
+.adm-page .adm-equipment-row > .adm-stock-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    justify-self: end;
+}
+
+/* Move edit button to the right */
+.adm-page .adm-stock-action .adm-edit-button {
+    min-height: 38px;
+    margin: 0 0 0 8px;
+    padding: 8px 17px;
+
+    border: 1px solid #116e64;
+    border-radius: 999px;
+
+    background: #ffffff;
+    color: #116e64;
+
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.adm-page .adm-stock-action .adm-edit-button:hover:not(:disabled) {
+    background: #116e64;
+    color: #ffffff;
+}
+
+/* Full-width editor */
+.adm-page .adm-equipment-row > .adm-inline-editor {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 18px 22px;
+
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+
+    margin-top: 6px;
+    padding: 24px;
+
+    background: #f7faf9;
+    border: 1px solid #d5e5df;
+    border-radius: 12px;
+}
+
+.adm-page .adm-equipment-row > .adm-inline-editor[hidden] {
+    display: none !important;
+}
+
+.adm-editor-heading {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    font-weight: 700;
+    color: #173d43;
+}
+
+/* Image section below the input fields */
+.adm-page .adm-inline-editor .adm-editor-photo {
+    grid-column: 1 / -1;
+
+    padding: 18px;
+    border: 1px solid #dbe8e3;
+    border-radius: 10px;
+
+    background: #ffffff;
+}
+
+.adm-editor-photo-heading {
+    margin-bottom: 14px;
+    color: #173d43;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.adm-editor-photo-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.adm-editor-photo-preview {
+    display: grid;
+    place-items: center;
+    flex: 0 0 120px;
+
+    width: 120px;
+    height: 105px;
+
+    overflow: hidden;
+    border: 1px solid #dce7e3;
+    border-radius: 10px;
+    background: #f8fbfa;
+}
+
+.adm-editor-photo-preview img,
+.adm-editor-photo-preview .adm-item-image {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.adm-editor-photo-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.adm-editor-photo-status {
+    margin: 0;
+    font-size: 13px;
+    color: #647c79;
+}
+
+.adm-editor-photo-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 38px;
+    padding: 9px 18px;
+
+    border: 1px solid #116e64;
+    border-radius: 999px;
+
+    background: #eaf5f1;
+    color: #116e64;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.adm-editor-photo-select:hover:not(:disabled) {
+    background: #116e64;
+    color: #ffffff;
+}
+
+.adm-editor-photo-help {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: #718481;
+    font-size: 12px;
+}
+
+/* Save and cancel controls */
+.adm-page .adm-inline-editor-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.adm-inline-editor input:focus-visible,
+.adm-editor-photo-select:focus-visible,
+.adm-stock-action .adm-edit-button:focus-visible {
+    outline: 3px solid #8dcdbd;
+    outline-offset: 2px;
+}
+
+/* Responsive editor */
+@media (max-width: 760px) {
+
+    .adm-page .adm-equipment-row > .adm-inline-editor {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .adm-editor-heading,
+    .adm-page .adm-inline-editor .adm-editor-photo,
+    .adm-page .adm-inline-editor-actions {
+        grid-column: 1;
+    }
+
+    .adm-editor-photo-content {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .adm-page .adm-equipment-row > .adm-stock-action {
+        justify-self: start;
+        justify-content: flex-start;
+    }
+
+    .adm-page .adm-stock-action .adm-edit-button {
+        margin-left: 0;
+    }
+}
+
+
+/* ========================================
+   LabZimmet — Overdue Reservation Status
+   ======================================== */
+
+.adm-page .adm-request-status--overdue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 13px;
+    border: 1px solid #f5c78c;
+    border-radius: 999px;
+
+    background: #fff3df;
+    color: #99500b;
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+
+/* =========================================
+   LabZimmet — Active Equipment Loans
+   ========================================= */
+
+.adm-active-loans {
+    margin: 22px 0;
+    padding: 24px;
+
+    background: #ffffff;
+    border: 1px solid #dce7e2;
+    border-radius: 12px;
+}
+
+.adm-loans-description {
+    margin: 7px 0 0;
+    color: #637d7b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Counters */
+
+.adm-loan-counters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.adm-loan-overdue-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+
+    background: #fff1db;
+    color: #965008;
+    border: 1px solid #efd1a3;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Empty state */
+
+.adm-loans-empty {
+    padding: 38px 20px;
+    text-align: center;
+    border: 1px dashed #d7e4df;
+    border-radius: 10px;
+    background: #fafcfb;
+}
+
+.adm-loans-empty h3 {
+    margin: 0 0 8px;
+    color: #173d43;
+    font-size: 17px;
+}
+
+.adm-loans-empty p {
+    margin: 0;
+    color: #6b8280;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Loan cards */
+
+.adm-loan-list {
+    display: grid;
+    gap: 14px;
+}
+
+.adm-loan-card {
+    padding: 20px;
+
+    border: 1px solid #dbe7e1;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.adm-loan-card.is-overdue {
+    border-color: #eccd9c;
+    background: #fffdfa;
+}
+
+.adm-loan-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.adm-loan-identity {
+    min-width: 0;
+}
+
+.adm-loan-code {
+    display: block;
+    margin-bottom: 6px;
+    color: #788f8b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.adm-loan-identity h3 {
+    margin: 0 0 5px;
+    color: #173d43;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.adm-loan-model {
+    color: #667e7b;
+    font-size: 13px;
+}
+
+.adm-loan-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    padding: 8px 13px;
+
+    background: #e8f1fb;
+    color: #285a92;
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.adm-loan-status.is-late {
+    background: #fff0d7;
+    color: #985008;
+}
+
+/* Loan details */
+
+.adm-loan-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-loan-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.adm-loan-details span {
+    color: #718785;
+    font-size: 12px;
+}
+
+.adm-loan-details strong {
+    color: #173d43;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.adm-loan-warning {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+
+    background: #fff1dd;
+    color: #91500b;
+    border-left: 3px solid #e4a640;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Return action */
+
+.adm-loan-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #e4ebe8;
+}
+
+.adm-loan-footer > p {
+    margin: 0;
+    color: #657e7a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.adm-loan-confirm {
+    margin-left: auto;
+}
+
+.adm-loan-return-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 20px;
+
+    background: #116e64;
+    color: #ffffff;
+
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.adm-loan-return-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.adm-loan-return-trigger:hover {
+    background: #0b554d;
+}
+
+.adm-loan-confirm-panel {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #cdded7;
+    border-radius: 9px;
+    background: #f5faf7;
+}
+
+.adm-loan-confirm-panel p {
+    margin: 0 0 12px;
+    color: #315b57;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.adm-loan-return-save {
+    min-height: 39px;
+    padding: 9px 17px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #116e64;
+    color: #ffffff;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-loan-return-save:hover {
+    background: #0b554d;
+}
+
+.adm-loan-return-trigger:focus-visible,
+.adm-loan-return-save:focus-visible {
+    outline: 3px solid #8ccdbd;
+    outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .adm-loan-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .adm-active-loans {
+        padding: 16px;
+    }
+
+    .adm-loan-card {
+        padding: 16px;
+    }
+
+    .adm-loan-details {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-loan-footer {
+        flex-direction: column;
+    }
+
+    .adm-loan-confirm {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .adm-loan-return-trigger {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

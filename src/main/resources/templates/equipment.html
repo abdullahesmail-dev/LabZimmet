@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LabZimmet | Ekipmanlar</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}"
+          href="/css/style.css">
+
+    <link rel="stylesheet"
+          th:href="@{/css/equipment.css}"
+          href="/css/equipment.css">
+
+    <script th:src="@{/js/equipment.js}"
+            src="/js/equipment.js"
+            defer></script>
+</head>
+
+<body th:attr="data-signed-in=${lzSignedIn}">
+
+<!-- HEADER -->
+<header class="lz-header">
+    <div class="lz-header-inner">
+
+        <button id="lzMenuButton"
+                class="lz-icon-button"
+                type="button"
+                aria-label="Menüyü aç"
+                aria-controls="lzMenuDialog"
+                aria-expanded="false">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+
+        <a href="/" class="lz-logo">
+            Lab<span>Zimmet</span>
+        </a>
+
+        <!-- SEARCH -->
+        <form id="lzSearchForm"
+              class="lz-search"
+              role="search">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 aria-hidden="true">
+                <circle cx="10.5"
+                        cy="10.5"
+                        r="6.5"/>
+                <path d="m16 16 5 5"/>
+            </svg>
+
+            <label class="lz-sr-only"
+                   for="equipmentSearch">
+                Ekipman ara
+            </label>
+
+            <input id="equipmentSearch"
+                   type="search"
+                   placeholder="Ekipman, model veya cihaz ara..."
+                   autocomplete="off">
+        </form>
+
+        <!-- LOGIN BUTTON -->
+        <button id="lzAuthButton"
+                class="lz-account-button"
+                type="button"
+                th:style="${lzSignedIn} ? 'display:none' : null">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3-6 8-6s8 2 8 6"/>
+            </svg>
+
+            <span id="lzAuthLabel">
+                Giriş Yap
+            </span>
+        </button>
+
+        <!-- LOGOUT -->
+        <form th:if="${lzSignedIn}"
+              th:action="@{/logout}"
+              method="post"
+              style="margin:0;display:flex;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="lz-account-button">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
+
+                <span>Çıkış Yap</span>
+            </button>
+        </form>
+
+    </div>
+</header>
+
+<!-- SIDE MENU -->
+<dialog id="lzMenuDialog"
+        class="lz-menu-dialog"
+        aria-labelledby="lzMenuHeading">
+
+    <div class="lz-drawer-top">
+        <h2 id="lzMenuHeading">LabZimmet</h2>
+
+        <button id="lzCloseMenu"
+                class="lz-icon-button"
+                type="button"
+                aria-label="Menüyü kapat">
+            ×
+        </button>
+    </div>
+
+    <nav class="lz-drawer-links"
+         aria-label="Site bölümleri">
+
+        <a href="/">
+            <span aria-hidden="true">⌂</span>
+            Ana Sayfa
+        </a>
+
+        <a href="/ekipmanlar"
+           class="is-current"
+           aria-current="page">
+            <span aria-hidden="true">▦</span>
+            Ekipmanlar
+        </a>
+
+        <a href="/rezervasyonlar">
+            <span aria-hidden="true">▤</span>
+            Rezervasyonlar
+        </a>
+
+        <span class="is-unavailable">
+            <span aria-hidden="true">⚙</span>
+            Yönetim Paneli
+            <small>Hazırlanıyor</small>
+        </span>
+
+    </nav>
+
+    <p class="lz-drawer-note">
+        Diğer sayfalar tamamlandığında
+        buradan erişilebilir olacak.
+    </p>
+</dialog>
+
+<!-- MAIN -->
+<main class="lz-page">
+
+    <!-- RESERVATION ERROR -->
+    <p th:if="${param.bookingError != null}"
+       th:text="${lzReservationError != null ? lzReservationError : 'Rezervasyon talebiniz oluşturulamadı.'}"
+       class="lz-booking-feedback is-error"
+       role="alert">
+        Rezervasyon talebiniz oluşturulamadı.
+    </p>
+
+    <!-- PAGE HEADER -->
+    <section class="lz-page-heading">
+
+        <div>
+            <span class="lz-eyebrow">
+                LABORATUVAR / EKİPMANLAR
+            </span>
+
+            <h1>Ekipmanlar</h1>
+
+            <p>
+                Laboratuvardaki cihazları inceleyin
+                ve ihtiyacınıza uygun ekipmanı seçin.
+            </p>
+        </div>
+
+        <div class="lz-results-controls">
+
+            <label for="lzStatusFilter">
+                Durum
+            </label>
+
+            <select id="lzStatusFilter">
+
+                <option value="all">
+                    Tüm durumlar
+                </option>
+
+                <option value="requestable"
+                        th:if="${!#lists.isEmpty(equipmentList)}">
+                    Talep Alınabilir
+                </option>
+
+                <option value="available"
+                        th:if="${#lists.isEmpty(equipmentList)}">
+                    Mevcut
+                </option>
+
+                <option value="busy"
+                        th:if="${#lists.isEmpty(equipmentList)}">
+                    Kullanımda
+                </option>
+
+            </select>
+        </div>
+
+    </section>
+
+    <!-- PRODUCT CATALOG -->
+    <section aria-label="Ekipman kataloğu">
+
+        <div class="lz-list-heading">
+
+            <h2>Cihaz listesi</h2>
+
+            <p id="lzResultCount"
+               aria-live="polite">
+                0 cihaz listeleniyor
+            </p>
+
+        </div>
+
+        <div id="lzProductGrid"
+             class="lz-product-grid">
+
+            <!-- REAL EQUIPMENT FROM H2 -->
+            <article class="lz-product"
+                     th:each="equipment : ${equipmentList}"
+                     data-status="requestable"
+                     th:attr="data-id=${equipment.id},
+                              data-search=${equipment.name + ' ' + equipment.model},
+                              data-description=${equipment.name + ' — ' + equipment.model}">
+
+                <div class="lz-product-media">
+
+                    <!-- UPLOADED IMAGE -->
+                    <img th:if="${equipment.imageFilename != null}"
+                         th:src="@{/uploads/equipment/{file}(file=${equipment.imageFilename})}"
+                         th:alt="${equipment.name}"
+                         loading="lazy">
+
+                    <!-- RASPBERRY IMAGE -->
+                    <img th:if="${equipment.imageFilename == null and #strings.containsIgnoreCase(equipment.name, 'raspberry')}"
+                         src="/images/Raspberry_Pi_5.jpeg"
+                         th:alt="${equipment.name}"
+                         loading="lazy">
+
+                    <!-- ARDUINO IMAGE -->
+                    <img th:if="${equipment.imageFilename == null and #strings.containsIgnoreCase(equipment.name, 'arduino')}"
+                         src="/images/Arduino_Uno.jpeg"
+                         th:alt="${equipment.name}"
+                         loading="lazy">
+
+                    <!-- OSCILLOSCOPE IMAGE -->
+                    <img th:if="${equipment.imageFilename == null and #strings.containsIgnoreCase(equipment.name, 'osiloskop')}"
+                         src="/images/Osiloskop.jpeg"
+                         th:alt="${equipment.name}"
+                         loading="lazy">
+
+                    <!-- 3D PRINTER IMAGE -->
+                    <img th:if="${equipment.imageFilename == null and #strings.containsIgnoreCase(equipment.name, '3d')}"
+                         src="/images/3D_Yazıcı.jpeg"
+                         th:alt="${equipment.name}"
+                         class="lz-photo-scene"
+                         loading="lazy">
+
+                    <!-- FALLBACK ICON -->
+                    <div th:unless="${equipment.imageFilename != null
+                                     or #strings.containsIgnoreCase(equipment.name, 'raspberry')
+                                     or #strings.containsIgnoreCase(equipment.name, 'arduino')
+                                     or #strings.containsIgnoreCase(equipment.name, 'osiloskop')
+                                     or #strings.containsIgnoreCase(equipment.name, '3d')}"
+                         role="img"
+                         th:aria-label="${equipment.name}"
+                         style="display:grid;place-items:center;width:100%;height:100%;min-height:180px;color:#64748b;">
+
+                        <svg viewBox="0 0 64 64"
+                             width="80"
+                             height="80"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             aria-hidden="true">
+
+                            <rect x="9"
+                                  y="13"
+                                  width="46"
+                                  height="38"
+                                  rx="5"/>
+
+                            <path d="M18 22h28M18 31h20M18 40h16"/>
+                        </svg>
+                    </div>
+
+                </div>
+
+                <div class="lz-product-info">
+
+                    <span class="lz-availability">
+                        Talep Alınabilir
+                    </span>
+
+                    <h3 th:text="${equipment.name}">
+                        Ekipman
+                    </h3>
+
+                    <p th:text="${equipment.model}">
+                        Model
+                    </p>
+
+                    <button class="lz-product-action"
+                            type="button">
+                        Detayları Gör
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+            </article>
+
+            <!-- DEMO DEVICES: ONLY WHEN H2 IS EMPTY -->
+
+            <!-- RASPBERRY PI -->
+            <article class="lz-product"
+                     th:if="${#lists.isEmpty(equipmentList)}"
+                     data-id="rpi5"
+                     data-status="available"
+                     data-search="raspberry pi 5 iot mini bilgisayar"
+                     data-description="Programlama, sensör bağlantıları ve IoT uygulamalarında kullanılan tek kartlı bilgisayar.">
+
+                <div class="lz-product-media">
+
+                    <img src="/images/Raspberry_Pi_5.jpeg"
+                         alt="Raspberry Pi 5"
+                         loading="lazy">
+
+                </div>
+
+                <div class="lz-product-info">
+
+                    <span class="lz-availability is-available">
+                        Mevcut
+                    </span>
+
+                    <h3>Raspberry Pi 5</h3>
+
+                    <p>Tek kartlı bilgisayar</p>
+
+                    <button class="lz-product-action"
+                            type="button">
+                        Detayları Gör
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+            </article>
+
+            <!-- ARDUINO -->
+            <article class="lz-product"
+                     th:if="${#lists.isEmpty(equipmentList)}"
+                     data-id="arduino"
+                     data-status="available"
+                     data-search="arduino uno elektronik mikrodenetleyici"
+                     data-description="Sensör, elektronik devre ve gömülü sistem uygulamaları için geliştirme kartı.">
+
+                <div class="lz-product-media">
+
+                    <img src="/images/Arduino_Uno.jpeg"
+                         alt="Arduino Uno"
+                         loading="lazy">
+
+                </div>
+
+                <div class="lz-product-info">
+
+                    <span class="lz-availability is-available">
+                        Mevcut
+                    </span>
+
+                    <h3>Arduino Uno</h3>
+
+                    <p>Tek kartlı bilgisayar</p>
+
+                    <button class="lz-product-action"
+                            type="button">
+                        Detayları Gör
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+            </article>
+
+            <!-- OSCILLOSCOPE -->
+            <article class="lz-product"
+                     th:if="${#lists.isEmpty(equipmentList)}"
+                     data-id="oscilloscope"
+                     data-status="available"
+                     data-search="osiloskop elektronik ölçüm sinyal"
+                     data-description="Elektriksel sinyallerin zaman içindeki değişimini gözlemlemek ve ölçmek için kullanılan cihaz.">
+
+                <div class="lz-product-media">
+
+                    <img src="/images/Osiloskop.jpeg"
+                         alt="Osiloskop"
+                         loading="lazy">
+
+                </div>
+
+                <div class="lz-product-info">
+
+                    <span class="lz-availability is-available">
+                        Mevcut
+                    </span>
+
+                    <h3>Osiloskop</h3>
+
+                    <p>
+                        Elektronik sinyal ölçüm cihazı
+                    </p>
+
+                    <button class="lz-product-action"
+                            type="button">
+                        Detayları Gör
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+            </article>
+
+            <!-- 3D PRINTER -->
+            <article class="lz-product"
+                     th:if="${#lists.isEmpty(equipmentList)}"
+                     data-id="printer"
+                     data-status="busy"
+                     data-search="3d yazıcı üretim baskı"
+                     data-description="Dijital üç boyutlu modellerden fiziksel prototip ve parça üretmek için kullanılan cihaz.">
+
+                <div class="lz-product-media">
+
+                    <img src="/images/3D_Yazıcı.jpeg"
+                         alt="3D Yazıcı"
+                         class="lz-photo-scene"
+                         loading="lazy">
+
+                </div>
+
+                <div class="lz-product-info">
+
+                    <span class="lz-availability is-busy">
+                        Kullanımda
+                    </span>
+
+                    <h3>3D Yazıcı</h3>
+
+                    <p>Üç boyutlu baskı cihazı</p>
+
+                    <button class="lz-product-action"
+                            type="button">
+                        Detayları Gör
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+            </article>
+
+        </div>
+
+        <!-- EMPTY SEARCH STATE -->
+        <div id="lzEmptyState"
+             class="lz-empty"
+             hidden>
+
+            <h3>Aradığınız cihaz bulunamadı</h3>
+
+            <p>
+                Arama kelimesini veya durum
+                filtresini değiştirebilirsiniz.
+            </p>
+
+            <button id="lzClearFilters"
+                    type="button">
+                Filtreleri temizle
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- DATABASE STATUS NOTE -->
+    <p class="lz-data-note"
+       th:if="${#lists.isEmpty(equipmentList)}">
+
+        Veritabanında henüz ekipman bulunmuyor.
+        Görünen örnek cihazlarla gerçek
+        rezervasyon yapılamaz.
+
+    </p>
+
+    <p class="lz-data-note"
+       th:if="${!#lists.isEmpty(equipmentList)}">
+
+        Cihazların uygunluğu, rezervasyon
+        talebi değerlendirilirken doğrulanır.
+
+    </p>
+
+</main>
+
+<!-- LOGIN MODAL -->
+<dialog id="lzLoginDialog"
+        class="lz-modal lz-login-modal"
+        aria-labelledby="lzLoginTitle">
+
+    <div class="lz-modal-header">
+
+        <div>
+            <span class="lz-eyebrow">
+                LABZIMMET
+            </span>
+
+            <h2 id="lzLoginTitle">
+                Giriş Yap
+            </h2>
+        </div>
+
+        <button class="lz-icon-button"
+                type="button"
+                data-close-dialog="lzLoginDialog"
+                aria-label="Pencereyi kapat">
+            ×
+        </button>
+
+    </div>
+
+    <p class="lz-modal-lead">
+        LabZimmet hesabınızla giriş yaparak
+        rezervasyon işlemlerinizi yönetin.
+    </p>
+
+    <!-- REGISTRATION SUCCESS -->
+    <p th:if="${param.registered != null}"
+       class="lz-booking-feedback"
+       role="status"
+       style="margin:16px 26px 0;">
+
+        Hesabınız başarıyla oluşturuldu.
+        Şimdi giriş yapabilirsiniz.
+
+    </p>
+
+    <!-- LOGIN ERROR -->
+    <p th:if="${param.loginError != null}"
+       class="lz-booking-feedback is-error"
+       role="alert"
+       style="margin:16px 26px 0;">
+
+        E-posta adresi veya şifre hatalı.
+        Lütfen tekrar deneyin.
+
+    </p>
+
+    <form id="lzLoginForm"
+          class="lz-modal-form"
+          action="/login"
+          method="post">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <label for="lzEmail">
+            E-posta adresi
+        </label>
+
+        <input id="lzEmail"
+               name="username"
+               type="email"
+               placeholder="ogrenci@ornek.edu.tr"
+               autocomplete="username"
+               required>
+
+        <label for="lzPassword">
+            Şifre
+        </label>
+
+        <input id="lzPassword"
+               name="password"
+               type="password"
+               minlength="8"
+               autocomplete="current-password"
+               required>
+
+        <button class="lz-primary-button"
+                type="submit">
+            Giriş Yap
+        </button>
+
+    </form>
+
+    <p class="lz-auth-switch">
+        Henüz hesabınız yok mu?
+
+        <button id="lzOpenRegister"
+                type="button">
+            Kayıt Ol
+        </button>
+    </p>
+
+</dialog>
+
+<!-- REGISTRATION MODAL -->
+<dialog id="lzRegisterDialog"
+        class="lz-modal lz-login-modal lz-register-modal"
+        aria-labelledby="lzRegisterTitle">
+
+    <div class="lz-modal-header">
+
+        <div>
+            <span class="lz-eyebrow">
+                LABZIMMET
+            </span>
+
+            <h2 id="lzRegisterTitle">
+                Hesap Oluştur
+            </h2>
+        </div>
+
+        <button class="lz-icon-button"
+                type="button"
+                data-close-dialog="lzRegisterDialog"
+                aria-label="Pencereyi kapat">
+            ×
+        </button>
+
+    </div>
+
+    <p class="lz-modal-lead">
+        LabZimmet'e öğrenci olarak kayıt olun.
+    </p>
+
+    <!-- REGISTRATION ERROR -->
+    <p th:if="${param.registerError != null}"
+       th:text="${lzRegisterError != null ? lzRegisterError : 'Kayıt işlemi başarısız. Lütfen bilgilerinizi kontrol edin.'}"
+       class="lz-booking-feedback is-error"
+       role="alert"
+       style="margin:16px 26px 0;">
+
+        Kayıt işlemi başarısız.
+
+    </p>
+
+    <form id="lzRegisterForm"
+          class="lz-modal-form"
+          action="/register"
+          method="post">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <label for="lzRegisterName">
+            Ad Soyad
+        </label>
+
+        <input id="lzRegisterName"
+               name="fullName"
+               type="text"
+               placeholder="Adınız ve soyadınız"
+               maxlength="160"
+               autocomplete="name"
+               required>
+
+        <label for="lzRegisterEmail">
+            E-posta adresi
+        </label>
+
+        <input id="lzRegisterEmail"
+               name="email"
+               type="email"
+               placeholder="ogrenci@ornek.edu.tr"
+               maxlength="254"
+               autocomplete="email"
+               required>
+
+        <label for="lzRegisterPassword">
+            Şifre
+        </label>
+
+        <input id="lzRegisterPassword"
+               name="password"
+               type="password"
+               minlength="8"
+               autocomplete="new-password"
+               required>
+
+        <button class="lz-primary-button"
+                type="submit">
+            Hesap Oluştur
+        </button>
+
+    </form>
+
+    <p class="lz-auth-switch">
+        Zaten hesabınız var mı?
+
+        <button id="lzBackToLogin"
+                type="button">
+            Giriş Yap
+        </button>
+    </p>
+
+</dialog>
+
+<!-- EQUIPMENT DETAILS MODAL -->
+<dialog id="lzDetailsDialog"
+        class="lz-modal lz-details-modal"
+        aria-labelledby="lzDetailsTitle">
+
+    <div class="lz-modal-header">
+
+        <div>
+            <span class="lz-eyebrow">
+                EKİPMAN DETAYI
+            </span>
+
+            <h2 id="lzDetailsTitle">
+                Ekipman
+            </h2>
+        </div>
+
+        <button class="lz-icon-button"
+                type="button"
+                data-close-dialog="lzDetailsDialog"
+                aria-label="Pencereyi kapat">
+            ×
+        </button>
+
+    </div>
+
+    <div class="lz-details-layout">
+
+        <div class="lz-details-image-wrap">
+
+            <img id="lzDetailsImage"
+                 alt="">
+
+        </div>
+
+        <div class="lz-details-text">
+
+            <span id="lzDetailsStatus"
+                  class="lz-availability">
+            </span>
+
+            <h3>Cihaz hakkında</h3>
+
+            <p id="lzDetailsDescription"></p>
+
+            <button id="lzShowBooking"
+                    class="lz-primary-button"
+                    type="button">
+
+                Rezervasyon Talebi Oluştur
+
+            </button>
+
+            <p id="lzBusyHint"
+               class="lz-busy-hint"
+               hidden>
+
+                Bu cihaz şu anda kullanımda görünüyor.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- REAL RESERVATION FORM -->
+    <form id="lzBookingForm"
+          class="lz-booking-form"
+          th:action="@{/rezervasyonlar}"
+          action="/rezervasyonlar"
+          method="post"
+          hidden>
+
+        <!-- CSRF -->
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <!-- H2 EQUIPMENT ID -->
+        <input id="lzBookingEquipmentId"
+               type="hidden"
+               name="equipmentId">
+
+        <h3>Rezervasyon tarihleri</h3>
+
+        <div class="lz-date-fields">
+
+            <div>
+                <label for="lzStartDate">
+                    Teslim alma tarihi
+                </label>
+
+                <input id="lzStartDate"
+                       name="startDate"
+                       type="date"
+                       required>
+            </div>
+
+            <div>
+                <label for="lzEndDate">
+                    İade tarihi
+                </label>
+
+                <input id="lzEndDate"
+                       name="endDate"
+                       type="date"
+                       required>
+            </div>
+
+        </div>
+
+        <button class="lz-primary-button"
+                type="submit">
+
+            Rezervasyon Talebi Gönder
+
+        </button>
+
+        <p id="lzBookingFeedback"
+           class="lz-booking-feedback"
+           role="status"
+           aria-live="polite"
+           hidden>
+        </p>
+
+    </form>
+
+</dialog>
+
+<!-- NOTIFICATION -->
+<div id="lzToast"
+     class="lz-toast"
+     role="status"
+     aria-live="polite"
+     hidden>
+</div>
+
+</body>
+</html>

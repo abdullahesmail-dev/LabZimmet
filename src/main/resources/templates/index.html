@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="LabZimmet laboratuvar ekipman yönetim sistemi. Ekipmanları inceleyin, rezervasyon talepleri oluşturun ve stok işlemlerini yönetin.">
+
+    <title>LabZimmet | Ana Sayfa</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css(v=4)}"
+          href="/css/style.css?v=4">
+</head>
+
+<body>
+
+    <!-- =====================================
+         NAVIGATION
+    ====================================== -->
+
+    <header class="site-header">
+
+        <nav class="navigation container"
+             aria-label="Ana menü">
+
+            <a href="/"
+               class="brand"
+               aria-label="LabZimmet Ana Sayfa">
+
+                Lab<span>Zimmet</span>
+
+            </a>
+
+            <div class="nav-links">
+
+                <a href="/"
+                   aria-current="page">
+                    Ana Sayfa
+                </a>
+
+                <a href="/ekipmanlar">
+                    Ekipmanlar
+                </a>
+
+                <a href="/rezervasyonlar">
+                    Rezervasyonlarım
+                </a>
+
+                <a href="/yonetim">
+                    Yönetim Paneli
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- =====================================
+             HERO SECTION
+        ====================================== -->
+
+        <section class="hero container"
+                 aria-labelledby="homeTitle">
+
+            <!-- LEFT CONTENT -->
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    LABORATUVAR EKİPMAN YÖNETİMİ
+                </span>
+
+                <h1 id="homeTitle">
+
+                    Laboratuvar ekipmanlarını
+
+                    <span>
+                        tek yerden yönetin.
+                    </span>
+
+                </h1>
+
+                <p class="hero-description">
+
+                    Laboratuvar cihazlarını inceleyin,
+                    ihtiyaç duyduğunuz ekipmanı seçin
+                    ve rezervasyon taleplerinizi
+                    kolayca takip edin.
+
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="/ekipmanlar"
+                       class="button button-primary">
+
+                        Ekipmanları İncele
+
+                        <span aria-hidden="true">
+                            →
+                        </span>
+
+                    </a>
+
+                    <a href="/rezervasyonlar"
+                       class="button button-outline">
+
+                        Rezervasyonlarım
+
+                    </a>
+
+                </div>
+
+                <div class="hero-footnote">
+
+                    <span class="hero-footnote-marker"
+                          aria-hidden="true">
+                    </span>
+
+                    Üniversite laboratuvarları için
+                    ekipman yönetim arayüzü
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT EQUIPMENT PREVIEW -->
+
+            <div class="hero-preview">
+
+                <div class="preview-top">
+
+                    <div>
+
+                        <span class="preview-eyebrow">
+                            EKİPMAN ÖNİZLEMESİ
+                        </span>
+
+                        <h2>
+                            Laboratuvar ekipmanı
+                        </h2>
+
+                    </div>
+
+                    <span class="preview-demo-label">
+                        Demo
+                    </span>
+
+                </div>
+
+
+                <!-- ORIGINAL EQUIPMENT IMAGE -->
+
+                <div class="preview-image">
+
+                    <img
+                        th:src="@{/images/Raspberry_Pi_5.jpeg}"
+                        src="/images/Raspberry_Pi_5.jpeg"
+                        alt="Raspberry Pi 5 geliştirme kartı">
+
+                </div>
+
+
+                <!-- EQUIPMENT INFORMATION -->
+
+                <div class="preview-details">
+
+                    <div class="preview-name-row">
+
+                        <div>
+
+                            <span class="preview-category">
+                                Tek kartlı bilgisayar
+                            </span>
+
+                            <h3>
+                                Raspberry Pi 5
+                            </h3>
+
+                        </div>
+
+                        <span class="preview-status">
+                            Mevcut
+                        </span>
+
+                    </div>
+
+                    <p class="preview-description">
+
+                        Programlama, sensör bağlantıları
+                        ve IoT uygulamaları için
+                        kullanılan geliştirme kartı.
+
+                    </p>
+
+                    <div class="preview-bottom">
+
+                        <span class="preview-small-note">
+                            Örnek ekipman bilgisi
+                        </span>
+
+                        <a href="/ekipmanlar"
+                           class="preview-action">
+
+                            Kataloğu Aç
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             SERVICES SECTION
+        ====================================== -->
+
+        <section class="services-section"
+                 id="ozellikler"
+                 aria-labelledby="servicesTitle">
+
+            <div class="container">
+
+                <!-- SECTION HEADING -->
+
+                <div class="services-heading">
+
+                    <span class="section-label">
+                        LABZIMMET
+                    </span>
+
+                    <h2 id="servicesTitle">
+                        Sistem Neler Sunuyor?
+                    </h2>
+
+                    <p>
+
+                        Laboratuvar ekipmanlarını
+                        incelemek, rezervasyon taleplerini
+                        takip etmek ve stok işlemlerini
+                        yönetmek için temel özellikler.
+
+                    </p>
+
+                </div>
+
+
+                <!-- SERVICES CARDS -->
+
+                <div class="services-grid">
+
+                    <!-- CARD 1: EQUIPMENT CATALOG -->
+
+                    <article class="service-card">
+
+                        <div class="service-icon"
+                             aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <rect x="4"
+                                      y="4"
+                                      width="16"
+                                      height="16"
+                                      rx="2"/>
+
+                                <path d="M8 8h8"/>
+
+                                <path d="M8 12h8"/>
+
+                                <path d="M8 16h5"/>
+
+                            </svg>
+
+                        </div>
+
+                        <h3>
+                            Ekipman Kataloğu
+                        </h3>
+
+                        <p>
+
+                            Laboratuvar cihazlarını
+                            fotoğrafları ve açıklamalarıyla
+                            inceleyin. Arama ve filtreleme
+                            özelliklerini kullanın.
+
+                        </p>
+
+                        <a href="/ekipmanlar"
+                           class="service-button"
+                           aria-label="Ekipman kataloğunu görüntüle">
+
+                            Detay Bilgi
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    </article>
+
+
+                    <!-- CARD 2: RESERVATIONS -->
+
+                    <article class="service-card">
+
+                        <div class="service-icon"
+                             aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <rect x="3"
+                                      y="5"
+                                      width="18"
+                                      height="16"
+                                      rx="2"/>
+
+                                <path d="M7 3v4"/>
+
+                                <path d="M17 3v4"/>
+
+                                <path d="M3 10h18"/>
+
+                                <path d="M8 15h3"/>
+
+                                <path d="M14 15h2"/>
+
+                            </svg>
+
+                        </div>
+
+                        <h3>
+                            Rezervasyon Talepleri
+                        </h3>
+
+                        <p>
+
+                            Kullanım tarihlerini belirleyerek
+                            demo rezervasyon talebi
+                            oluşturun ve taleplerinizin
+                            durumunu görüntüleyin.
+
+                        </p>
+
+                        <a href="/rezervasyonlar"
+                           class="service-button"
+                           aria-label="Rezervasyon taleplerini görüntüle">
+
+                            Detay Bilgi
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    </article>
+
+
+                    <!-- CARD 3: STOCK MANAGEMENT -->
+
+                    <article class="service-card">
+
+                        <div class="service-icon"
+                             aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <path d="M4 7h16"/>
+
+                                <path d="M4 12h16"/>
+
+                                <path d="M4 17h10"/>
+
+                                <rect x="2"
+                                      y="4"
+                                      width="20"
+                                      height="16"
+                                      rx="2"/>
+
+                                <path d="M18 15v4"/>
+
+                                <path d="M16 17h4"/>
+
+                            </svg>
+
+                        </div>
+
+                        <h3>
+                            Stok Yönetimi
+                        </h3>
+
+                        <p>
+
+                            Yönetim panelinde yeni
+                            ekipman ekleyin, mevcut
+                            cihazları görüntüleyin ve
+                            stok miktarlarını artırın.
+
+                        </p>
+
+                        <a href="/yonetim"
+                           class="service-button"
+                           aria-label="Ekipman yönetim panelini aç">
+
+                            Detay Bilgi
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-inner">
+
+            <div class="footer-info">
+
+                <a href="/" class="footer-brand">
+                    Lab<span>Zimmet</span>
+                </a>
+
+                <p>
+                    Laboratuvar Ekipman Yönetim Sistemi
+                </p>
+
+            </div>
+
+
+            <nav class="footer-links"
+                 aria-label="Alt menü">
+
+                <a href="/ekipmanlar">
+                    Ekipmanlar
+                </a>
+
+                <a href="/rezervasyonlar">
+                    Rezervasyonlarım
+                </a>
+
+                <a href="/yonetim">
+                    Yönetim Paneli
+                </a>
+
+            </nav>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                LabZimmet · Üniversite projesi
+            </span>
+
+            <span>
+                Arayüz demosu
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

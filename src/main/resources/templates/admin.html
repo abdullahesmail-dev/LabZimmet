@@ -1,0 +1,1241 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LabZimmet | Ekipman Yönetimi</title>
+
+
+<link rel="stylesheet"
+      th:href="@{/css/admin-academics.css}"
+      href="/css/admin-academics.css">
+
+<link rel="stylesheet"
+      th:href="@{/css/admin-sections.css}"
+      href="/css/admin-sections.css">
+
+
+<script
+    th:if="${adminSection == 'inventory'}"
+    th:src="@{/js/admin-academics.js}"
+    src="/js/admin-academics.js"
+    defer>
+</script>
+
+
+    <!-- CSRF Protection -->
+    <meta name="_csrf"
+          th:content="${_csrf.token}">
+
+    <meta name="_csrf_header"
+          th:content="${_csrf.headerName}">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}"
+          href="/css/style.css">
+
+    <!-- Admin Panel Styles -->
+    <link rel="stylesheet"
+          th:href="@{/css/admin.css}"
+          href="/css/admin.css">
+
+    <!-- Live Inventory Connected to H2 -->
+
+<script
+    th:if="${adminSection == 'inventory'}"
+    th:src="@{/js/admin-inventory-live.js}"
+    src="/js/admin-inventory-live.js"
+    defer>
+</script>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="adm-header">
+
+    <nav class="adm-container adm-nav"
+         aria-label="Ana menü">
+
+        <a href="/" class="brand">
+            Lab<span>Zimmet</span>
+        </a>
+
+        <div class="adm-nav-links">
+            <a href="/">Ana Sayfa</a>
+            <a href="/ekipmanlar">Ekipmanlar</a>
+            <a href="/rezervasyonlar">Rezervasyonlarım</a>
+
+            <a href="/yonetim" aria-current="page">
+                Yönetim Paneli
+            </a>
+        </div>
+
+    </nav>
+</header>
+
+<main class="adm-container adm-page">
+
+    <!-- PAGE HEADER -->
+    <header class="adm-hero">
+
+        <span class="adm-eyebrow">
+            LABZIMMET / YÖNETİM
+        </span>
+
+
+<h1 th:text="${adminSection == 'inventory'
+    ? 'Ekipman ve Stok Yönetimi'
+    : 'Rezervasyon Yönetimi'}">
+
+    Rezervasyon Yönetimi
+
+</h1>
+
+       
+<p th:text="${adminSection == 'inventory'
+    ? 'Ekipmanları, stokları ve çalışma alanlarını yönetin.'
+    : 'Rezervasyon taleplerini, teslim ve iade işlemlerini yönetin.'}">
+    Rezervasyon taleplerini yönetin.
+</p>
+
+
+    </header>
+
+<!-- ADMIN PAGE NAVIGATION -->
+
+<!-- ADMIN NAVIGATION -->
+<nav class="adm-subnav"
+     aria-label="Yönetim bölümleri">
+
+    <!-- RESERVATIONS -->
+    <a th:href="@{/yonetim}"
+       href="/yonetim"
+       th:classappend="${adminSection != 'inventory'}
+           ? 'is-current' : ''"
+       th:attr="aria-current=${adminSection != 'inventory'
+           ? 'page' : null}">
+
+        Rezervasyon Yönetimi
+    </a>
+
+    <!-- EQUIPMENT LIST -->
+    <a th:href="@{/yonetim/ekipmanlar}"
+       href="/yonetim/ekipmanlar"
+       th:classappend="${adminSection == 'inventory'
+           and inventoryView == 'list'}
+           ? 'is-current' : ''"
+       th:attr="aria-current=${adminSection == 'inventory'
+           and inventoryView == 'list' ? 'page' : null}">
+
+        Kayıtlı Ekipmanlar
+    </a>
+
+    <!-- NEW EQUIPMENT -->
+    <a th:href="@{/yonetim/ekipmanlar/yeni}"
+       href="/yonetim/ekipmanlar/yeni"
+       th:classappend="${adminSection == 'inventory'
+           and inventoryView == 'create'}
+           ? 'is-current' : ''"
+       th:attr="aria-current=${adminSection == 'inventory'
+           and inventoryView == 'create' ? 'page' : null}">
+
+        Yeni Ekipman Ekle
+    </a>
+
+</nav>
+
+
+
+    <!-- =====================================
+         PENDING RESERVATIONS
+         ===================================== -->
+
+    
+<section class="adm-requests"
+         th:if="${adminSection != 'inventory'}"
+         aria-labelledby="admRequestsTitle">
+
+        <!-- SUCCESS MESSAGE -->
+        <div class="adm-action-message adm-action-message--success"
+             th:if="${adminSuccess != null}"
+             role="status"
+             th:text="${adminSuccess}">
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        <div class="adm-action-message adm-action-message--error"
+             th:if="${adminError != null}"
+             role="alert"
+             th:text="${adminError}">
+        </div>
+
+        <div class="adm-section-heading">
+
+            <div>
+                <span class="adm-section-eyebrow">
+                    REZERVASYON YÖNETİMİ
+                </span>
+
+                <h2 id="admRequestsTitle">
+                    Bekleyen Rezervasyon Talepleri
+                </h2>
+            </div>
+
+            <span class="adm-count"
+                  th:text="${#lists.size(pendingReservations) + ' bekleyen talep'}">
+                0 bekleyen talep
+            </span>
+
+        </div>
+
+        <!-- NO PENDING RESERVATIONS -->
+        <div class="adm-requests-empty"
+             th:if="${#lists.isEmpty(pendingReservations)}">
+
+            <h3>Bekleyen talep bulunmuyor</h3>
+
+            <p>
+                Öğrenciler tarafından oluşturulan
+                yeni rezervasyon talepleri
+                burada görüntülenecektir.
+            </p>
+        </div>
+
+        <!-- PENDING RESERVATION LIST -->
+        <div class="adm-requests-list"
+             th:if="${!#lists.isEmpty(pendingReservations)}">
+
+            <article class="adm-request-card"
+                     th:each="request : ${pendingReservations}">
+
+                <div class="adm-request-top">
+
+                    <div>
+                        <span class="adm-request-code"
+                              th:text="${'RZ-' + request.id}">
+                            RZ-1
+                        </span>
+
+                        <h3 th:text="${request.student.fullName}">
+                            Öğrenci Adı Soyadı
+                        </h3>
+                    </div>
+
+                    <span class="adm-request-status">
+                        Beklemede
+                    </span>
+
+                </div>
+
+                <!-- REQUEST DETAILS -->
+                <div class="adm-request-details">
+
+                    <div class="adm-request-device">
+
+                        <span>İstenen Ekipman</span>
+
+                        <strong th:text="${request.equipment.name}">
+                            Arduino Uno
+                        </strong>
+
+                        <small th:text="${request.equipment.model}">
+                            Arduino Uno
+                        </small>
+                    </div>
+
+                    <div>
+                        <span>Başlangıç Tarihi</span>
+
+                        <strong th:text="${#temporals.format(request.startDate, 'dd.MM.yyyy')}">
+                            23.11.2026
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Bitiş Tarihi</span>
+
+                        <strong th:text="${#temporals.format(request.endDate, 'dd.MM.yyyy')}">
+                            24.11.2026
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- APPROVE / REJECT -->
+                <div class="adm-request-actions">
+
+                    <!-- APPROVE FORM -->
+                    <form class="adm-approve-form"
+                          method="post"
+                          th:action="@{/yonetim/rezervasyonlar/{id}/onayla(id=${request.id})}">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <label th:for="${'unit-' + request.id}">
+                            Fiziksel cihaz seçin
+                        </label>
+
+                        <select name="equipmentUnitId"
+                                th:id="${'unit-' + request.id}"
+                                required>
+
+                            <option value="" disabled selected>
+                                Envanter kodu seçin
+                            </option>
+
+                            <option th:each="unit : ${equipmentUnitsByEquipmentId[request.equipment.id]}"
+                                    th:value="${unit.id}"
+                                    th:text="${unit.inventoryCode}">
+                                DEMO-ARDUINO-001
+                            </option>
+                        </select>
+
+                        <button type="submit"
+                                class="adm-approve-button"
+                                th:disabled="${#lists.isEmpty(equipmentUnitsByEquipmentId[request.equipment.id])}">
+                            Onayla
+                        </button>
+                    </form>
+
+                    <!-- REJECT FORM -->
+                    <form class="adm-reject-form"
+                          method="post"
+                          th:action="@{/yonetim/rezervasyonlar/{id}/reddet(id=${request.id})}">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                class="adm-reject-button">
+                            Reddet
+                        </button>
+                    </form>
+
+                </div>
+
+                <p class="adm-no-units"
+                   th:if="${#lists.isEmpty(equipmentUnitsByEquipmentId[request.equipment.id])}">
+                    Bu ekipman için kayıtlı fiziksel
+                    cihaz bulunmuyor.
+                    Onay işlemi yapılamaz.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+<!-- =====================================
+     ACTIVE EQUIPMENT LOANS
+     ===================================== -->
+
+<section class="adm-active-loans"
+         aria-labelledby="admActiveLoansTitle">
+
+    <!-- SECTION HEADING -->
+    <div class="adm-section-heading">
+
+        <div>
+            <span class="adm-section-eyebrow">
+                ZİMMET TAKİBİ
+            </span>
+
+            <h2 id="admActiveLoansTitle">
+                Öğrencilerdeki Cihazlar
+            </h2>
+
+            <p class="adm-loans-description">
+                Teslim edilmiş ve henüz iade edilmemiş
+                cihazları buradan takip edin.
+            </p>
+        </div>
+
+        <!-- COUNTERS -->
+        <div class="adm-loan-counters">
+
+            <span class="adm-count"
+                  th:text="${#lists.size(activeLoans) + ' cihaz'}">
+                0 cihaz
+            </span>
+
+            <span class="adm-loan-overdue-count"
+                  th:if="${overdueLoanCount > 0}"
+                  th:text="${overdueLoanCount + ' gecikmiş'}">
+                0 gecikmiş
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="adm-loans-empty"
+         th:if="${#lists.isEmpty(activeLoans)}">
+
+        <h3>
+            Şu anda öğrencilerde cihaz bulunmuyor
+        </h3>
+
+        <p>
+            Teslim edilen cihazlar iade edilene kadar
+            burada görüntülenecektir.
+        </p>
+
+    </div>
+
+    <!-- ACTIVE LOANS -->
+    <div class="adm-loan-list"
+         th:if="${!#lists.isEmpty(activeLoans)}">
+
+        <article class="adm-loan-card"
+                 th:each="loan : ${activeLoans}"
+                 th:with="late=${loan.endDate.isBefore(loanToday)}"
+                 th:classappend="${late ? ' is-overdue' : ''}">
+
+            <!-- TOP -->
+            <div class="adm-loan-top">
+
+                <div class="adm-loan-identity">
+
+                    <span class="adm-loan-code"
+                          th:text="${'RZ-' + loan.id}">
+                        RZ-1
+                    </span>
+
+                    <h3 th:text="${loan.equipment.name}">
+                        Arduino Uno
+                    </h3>
+
+                    <span class="adm-loan-model"
+                          th:text="${loan.equipment.model}">
+                        Model
+                    </span>
+
+                </div>
+
+                <!-- STATUS -->
+                <span class="adm-loan-status"
+                      th:classappend="${late ? ' is-late' : ''}"
+                      th:text="${late ? 'Gecikmiş' : 'Teslim Edildi'}">
+                    Teslim Edildi
+                </span>
+
+            </div>
+
+            <!-- DETAILS -->
+            <div class="adm-loan-details">
+
+                <div>
+                    <span>Öğrenci</span>
+
+                    <strong th:text="${loan.student.fullName}">
+                        Öğrenci adı
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Demirbaş kodu</span>
+
+                    <strong th:if="${loan.equipmentUnit != null}"
+                            th:text="${loan.equipmentUnit.inventoryCode}">
+                        LZ-001
+                    </strong>
+
+                    <strong th:if="${loan.equipmentUnit == null}">
+                        Atanmamış
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Teslim alma tarihi</span>
+
+                    <strong th:text="${#temporals.format(loan.startDate, 'dd.MM.yyyy')}">
+                        25.11.2026
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Planlanan iade tarihi</span>
+
+                    <strong th:text="${#temporals.format(loan.endDate, 'dd.MM.yyyy')}">
+                        27.11.2026
+                    </strong>
+                </div>
+
+            </div>
+
+            <!-- OVERDUE WARNING -->
+            <p class="adm-loan-warning"
+               th:if="${late}">
+                Planlanan iade tarihi geçti.
+                Cihaz henüz iade edilmedi.
+            </p>
+
+            <!-- PHYSICAL RETURN -->
+            <div class="adm-loan-footer">
+
+                <p>
+                    Cihazı fiziksel olarak teslim aldıktan
+                    sonra iadeyi kaydedin.
+                </p>
+
+                <details class="adm-loan-confirm">
+
+                    <summary class="adm-loan-return-trigger">
+                        İade Al
+                    </summary>
+
+                    <div class="adm-loan-confirm-panel">
+
+                        <p>
+                            Cihazı öğrenciden teslim aldığınızı
+                            onaylıyor musunuz?
+                        </p>
+
+                        <form method="post"
+                              th:action="@{/yonetim/zimmet/{id}/iade-al(id=${loan.id})}">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="adm-loan-return-save">
+                                İadeyi Kaydet
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+    <!-- =====================================
+         RESERVATION HISTORY
+         ===================================== -->
+
+<section class="adm-requests adm-requests--history"
+         th:if="${adminSection != 'inventory'}"
+         aria-labelledby="admHistoryTitle">
+
+
+        <div class="adm-section-heading">
+
+            <div>
+                <span class="adm-section-eyebrow">
+                    REZERVASYON GEÇMİŞİ
+                </span>
+
+                <h2 id="admHistoryTitle">
+                    İşlem Görmüş Talepler
+                </h2>
+            </div>
+
+            <span class="adm-count"
+                  th:text="${#lists.size(processedReservations) + ' kayıt'}">
+                0 kayıt
+            </span>
+
+        </div>
+
+        <!-- EMPTY HISTORY -->
+        <div class="adm-requests-empty"
+             th:if="${#lists.isEmpty(processedReservations)}">
+
+            <h3>
+                Henüz sonuçlandırılmış talep yok
+            </h3>
+
+            <p>
+                Onaylanan, reddedilen ve tamamlanan
+                talepler burada görünür.
+            </p>
+        </div>
+
+        <!-- PROCESSED RESERVATIONS -->
+        <div class="adm-requests-list"
+             th:if="${!#lists.isEmpty(processedReservations)}">
+
+            <article class="adm-request-card"
+                     th:each="request : ${processedReservations}">
+
+                <!-- STUDENT AND STATUS -->
+                <div class="adm-request-top">
+
+                    <div>
+                        <span class="adm-request-code"
+                              th:text="${'RZ-' + request.id}">
+                            RZ-1
+                        </span>
+
+                        <h3 th:text="${request.student.fullName}">
+                            Öğrenci Adı Soyadı
+                        </h3>
+                    </div>
+
+                  
+<!-- RESERVATION STATUS -->
+<span class="adm-request-status"
+      th:classappend="${request.status.name() == 'CHECKED_OUT'
+          and request.endDate.isBefore(today)
+          ? 'adm-request-status--overdue'
+          : 'adm-request-status--'
+            + #strings.toLowerCase(request.status.name())}"
+
+      th:switch="${request.status.name() == 'CHECKED_OUT'
+          and request.endDate.isBefore(today)
+          ? 'OVERDUE'
+          : request.status.name()}">
+
+    <span th:case="'APPROVED'">
+        Onaylandı
+    </span>
+
+    <span th:case="'REJECTED'">
+        Reddedildi
+    </span>
+
+    <span th:case="'CHECKED_OUT'">
+        Teslim Edildi
+    </span>
+
+    <span th:case="'OVERDUE'">
+        Gecikmiş
+    </span>
+
+    <span th:case="'RETURNED'">
+        İade Edildi
+    </span>
+
+    <span th:case="'CANCELLED'">
+        İptal Edildi
+    </span>
+
+    <span th:case="*">
+        İşlem Yapıldı
+    </span>
+
+</span>
+
+
+                </div>
+
+                <!-- EQUIPMENT AND DATES -->
+                <div class="adm-request-details">
+
+                    <div class="adm-request-device">
+
+                        <span>İstenen Ekipman</span>
+
+                        <strong th:text="${request.equipment.name}">
+                            Arduino Uno
+                        </strong>
+
+                        <small th:text="${request.equipment.model}">
+                            Arduino Uno
+                        </small>
+                    </div>
+
+                    <div>
+                        <span>Başlangıç Tarihi</span>
+
+                        <strong th:text="${#temporals.format(request.startDate, 'dd.MM.yyyy')}">
+                            23.11.2026
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Bitiş Tarihi</span>
+
+                        <strong th:text="${#temporals.format(request.endDate, 'dd.MM.yyyy')}">
+                            24.11.2026
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- ASSIGNED PHYSICAL DEVICE -->
+                <p class="adm-history-unit"
+                   th:if="${request.equipmentUnit != null}">
+
+                    Atanan cihaz:
+
+                    <strong th:text="${request.equipmentUnit.inventoryCode}">
+                        DEMO-ARDUINO-001
+                    </strong>
+
+                </p>
+
+                <!-- =====================================
+                     HAND OVER APPROVED EQUIPMENT
+                     ===================================== -->
+
+                <div class="adm-handover-actions"
+                     th:if="${request.status.name() == 'APPROVED'}">
+
+                    <p class="adm-handover-hint">
+                        Cihazı öğrenciye fiziksel olarak
+                        teslim ettikten sonra kaydedin.
+                    </p>
+
+                    <form method="post"
+                          th:action="@{/yonetim/rezervasyonlar/{id}/teslim-et(id=${request.id})}">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                class="adm-checkout-button">
+                            Teslim Et
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- =====================================
+                     RECEIVE RETURNED EQUIPMENT
+                     ===================================== -->
+
+                <div class="adm-handover-actions"
+                     th:if="${request.status.name() == 'CHECKED_OUT'}">
+
+                    <p class="adm-handover-hint">
+                        Cihazı laboratuvarda teslim
+                        aldıktan sonra iadeyi kaydedin.
+                    </p>
+
+                    <form method="post"
+                          th:action="@{/yonetim/rezervasyonlar/{id}/iade-al(id=${request.id})}">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                class="adm-return-button">
+                            İade Al
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         UNIVERSITY AND DEPARTMENT
+         ===================================== -->
+
+    
+<section class="adm-context"
+         th:if="${adminSection == 'inventory'}"
+         aria-labelledby="admContextTitle">
+
+
+    
+<div class="adm-context-title">
+
+    <h2 id="admContextTitle">
+        Çalışma alanı
+    </h2>
+
+    <p>Üniversite ve bölüm seçin.</p>
+
+    <button id="academicManageButton"
+            class="academic-manage-button"
+            type="button">
+        Yönet
+    </button>
+
+</div>
+
+
+        <div class="adm-context-fields">
+
+            <!-- UNIVERSITY -->
+            <div class="adm-field">
+
+                <label for="admUniversity">
+                    Üniversite
+                </label>
+
+                <div class="adm-control adm-control--select">
+
+                    <input id="admUniversity"
+                           type="text"
+                           list="admUniversities"
+                           placeholder="Üniversite arayın"
+                           autocomplete="off">
+
+                    <datalist id="admUniversities">
+
+
+                    </datalist>
+
+                </div>
+
+            </div>
+
+            <!-- DEPARTMENT -->
+            <div class="adm-field">
+
+                <label for="admDepartment">
+                    Bölüm
+                </label>
+
+                <div class="adm-control adm-control--select">
+
+                    <select id="admDepartment" disabled>
+
+                        <option value="">
+                            Önce üniversite seçin
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         EQUIPMENT MANAGEMENT WORKSPACE
+         ===================================== -->
+
+    
+<div class="adm-workspace"
+     th:if="${adminSection == 'inventory'}">
+
+
+        <!-- EXISTING INVENTORY -->
+
+<section class="adm-inventory"
+         th:classappend="${inventoryView == 'create'}
+             ? 'adm-pane-hidden' : ''"
+         aria-labelledby="admInventoryTitle">
+
+
+            <div class="adm-section-heading">
+
+                <div>
+
+                    <span class="adm-section-eyebrow">
+                        MEVCUT STOK
+                    </span>
+
+                    <h2 id="admInventoryTitle">
+                        Kayıtlı Ekipmanlar
+                    </h2>
+
+                </div>
+
+                <span id="admEquipmentCount"
+                      class="adm-count">
+                    0 ekipman
+                </span>
+
+            </div>
+
+            <div id="admEquipmentList"
+                 class="adm-equipment-list"
+                 aria-live="polite">
+
+                <div class="adm-empty">
+
+                    <h3>
+                        Çalışma alanı seçilmedi
+                    </h3>
+
+                    <p>
+                        Ekipmanları görüntülemek
+                        için üniversite ve bölüm seçin.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             ADD EQUIPMENT FORM
+             ===================================== -->
+
+       
+<section class="adm-create"
+         th:classappend="${inventoryView != 'create'}
+             ? 'adm-pane-hidden' : ''"
+         aria-labelledby="admCreateTitle">
+
+
+            <div class="adm-section-heading">
+
+                <div>
+
+                    <span class="adm-section-eyebrow">
+                        YENİ KAYIT
+                    </span>
+
+                    <h2 id="admCreateTitle">
+                        Yeni Ekipman Ekle
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <!-- FORM LOCK MESSAGE -->
+            <div id="admFormLockHint"
+                 class="adm-form-lock"
+                 role="status">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <rect x="5"
+                          y="10"
+                          width="14"
+                          height="11"
+                          rx="2"/>
+
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                </svg>
+
+                <p>
+                    Ekipman eklemek için önce
+                    üniversite ve bölüm seçin.
+                </p>
+
+            </div>
+
+            <!-- EQUIPMENT FORM -->
+            <form id="admEquipmentForm" novalidate>
+
+                <fieldset id="admEquipmentFields"
+                          disabled>
+
+                    <!-- NAME -->
+                    <div class="adm-form-field">
+
+                        <label for="admEquipmentName">
+                            Ekipman adı
+                        </label>
+
+                        <input id="admEquipmentName"
+                               type="text"
+                               maxlength="100"
+                               placeholder="Örn. Arduino Uno"
+                               required>
+
+                    </div>
+
+                    <!-- MODEL -->
+                    <div class="adm-form-field">
+
+                        <label for="admModel">
+                            Model
+                        </label>
+
+                        <input id="admModel"
+                               type="text"
+                               maxlength="100"
+                               placeholder="Örn. R3"
+                               required>
+
+                    </div>
+
+                    <!-- QUANTITY -->
+                    <div class="adm-form-field">
+
+                        <label for="admQuantity">
+                            Başlangıç adedi
+                        </label>
+
+                        <input id="admQuantity"
+                               type="number"
+                               min="1"
+                               max="100"
+                               value="1"
+                               required>
+
+                    </div>
+
+                    <!-- EQUIPMENT PHOTO -->
+                    <div class="adm-form-field">
+
+                        <label id="admPhotoLabel">
+                            Ekipman fotoğrafı
+                        </label>
+
+                        <input id="admPhoto"
+                               class="adm-file-input"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp"
+                               tabindex="-1">
+
+                        <!-- UPLOAD AREA -->
+                        <div id="admDropzone"
+                             class="adm-dropzone is-disabled"
+                             role="button"
+                             tabindex="0"
+                             aria-label="Ekipman fotoğrafı seçin"
+                             aria-describedby="admDropHelp"
+                             aria-disabled="true">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.6"
+                                 aria-hidden="true">
+
+                                <path d="M12 16V4"/>
+
+                                <path d="m7 9 5-5 5 5"/>
+
+                                <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+
+                            </svg>
+
+                            <strong id="admDropTitle">
+                                Fotoğraf seçin veya buraya sürükleyin
+                            </strong>
+
+                            <span id="admDropHelp">
+                                JPG, PNG veya WebP · En fazla 5 MB
+                            </span>
+
+                        </div>
+
+                        <!-- IMAGE PREVIEW -->
+                        <img id="admImagePreview"
+                             class="adm-preview"
+                             alt="Seçilen ekipman fotoğrafının önizlemesi"
+                             hidden>
+
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <button id="admSubmitButton"
+                            class="adm-primary-button"
+                            type="submit">
+                        Ekipman Ekle
+                    </button>
+
+                </fieldset>
+
+            </form>
+
+            <p id="admFeedback"
+               class="adm-feedback"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- =====================================
+         DEMO INFORMATION
+         ===================================== -->
+
+
+
+</main>
+
+<!-- UNIVERSITY AND DEPARTMENT MANAGEMENT -->
+
+<dialog id="academicDialog"
+        class="academic-dialog"
+        th:if="${adminSection == 'inventory'}"
+        aria-labelledby="academicDialogTitle">
+
+
+    <div class="academic-modal-header">
+
+        <div>
+            <span class="academic-overline">
+                LABZIMMET / YÖNETİM
+            </span>
+
+            <h2 id="academicDialogTitle">
+                Üniversite ve Bölüm Yönetimi
+            </h2>
+
+            <p>
+                Üniversiteleri ve bağlı bölümleri yönetin.
+            </p>
+        </div>
+
+        <button id="academicCloseButton"
+                class="academic-close-button"
+                type="button"
+                aria-label="Pencereyi kapat">
+            ×
+        </button>
+
+    </div>
+
+    <div class="academic-modal-content">
+
+        <!-- LEFT: UNIVERSITIES -->
+        <section class="academic-panel"
+                 aria-labelledby="academicUniversityTitle">
+
+            <div class="academic-panel-heading">
+                <h3 id="academicUniversityTitle">
+                    Üniversiteler
+                </h3>
+
+                <button id="academicAddUniversityButton"
+                        type="button"
+                        class="academic-text-button">
+                    + Yeni
+                </button>
+            </div>
+
+            <div id="academicUniversityList"
+                 class="academic-item-list"
+                 aria-label="Kayıtlı üniversiteler">
+            </div>
+
+            <form id="academicUniversityForm"
+                  class="academic-inline-form"
+                  hidden>
+
+                <label for="academicUniversityName">
+                    Yeni üniversite adı
+                </label>
+
+                <input id="academicUniversityName"
+                       type="text"
+                       maxlength="160"
+                       autocomplete="off"
+                       placeholder="Üniversite adını yazın"
+                       required>
+
+                <div class="academic-form-actions">
+
+                    <button type="button"
+                            id="academicCancelUniversity"
+                            class="academic-secondary-button">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="academic-primary-button">
+                        Kaydet
+                    </button>
+
+                </div>
+            </form>
+        </section>
+
+        <!-- RIGHT: DEPARTMENTS -->
+        <section class="academic-panel"
+                 aria-labelledby="academicDepartmentTitle">
+
+            <div class="academic-panel-heading">
+
+                <div>
+                    <h3 id="academicDepartmentTitle">
+                        Bölümler
+                    </h3>
+
+                    <p id="academicSelectedUniversity"
+                       class="academic-selected-university">
+                        Üniversite seçin
+                    </p>
+                </div>
+
+                <button id="academicAddDepartmentButton"
+                        type="button"
+                        class="academic-text-button"
+                        disabled>
+                    + Yeni
+                </button>
+
+            </div>
+
+            <div id="academicDepartmentList"
+                 class="academic-item-list"
+                 aria-label="Üniversite bölümleri">
+            </div>
+
+            <form id="academicDepartmentForm"
+                  class="academic-inline-form"
+                  hidden>
+
+                <label for="academicDepartmentName">
+                    Yeni bölüm adı
+                </label>
+
+                <input id="academicDepartmentName"
+                       type="text"
+                       maxlength="160"
+                       autocomplete="off"
+                       placeholder="Bölüm adını yazın"
+                       required>
+
+                <div class="academic-form-actions">
+
+                    <button type="button"
+                            id="academicCancelDepartment"
+                            class="academic-secondary-button">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="academic-primary-button">
+                        Kaydet
+                    </button>
+
+                </div>
+            </form>
+        </section>
+
+    </div>
+
+    <p id="academicFeedback"
+       class="academic-feedback"
+       role="status"
+       aria-live="polite">
+    </p>
+
+</dialog>
+
+</body>
+</html>

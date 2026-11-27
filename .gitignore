@@ -1,0 +1,91 @@
+
+# =========================================
+# LabZimmet - Git Ignore
+# =========================================
+
+# Maven build files
+target/
+build/
+
+# Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+
+# =========================================
+# DATABASE - DO NOT UPLOAD
+# =========================================
+
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# =========================================
+# UPLOADED IMAGES
+# =========================================
+
+uploads/
+
+# =========================================
+# BACKUPS
+# =========================================
+
+backups/
+backup/
+
+# =========================================
+# PASSWORDS AND PRIVATE SETTINGS
+# =========================================
+
+.env
+.env.*
+!.env.example
+
+src/main/resources/application-local.properties
+src/main/resources/application-secret.properties
+
+# =========================================
+# TEMPORARY REVIEW FILES
+# =========================================
+
+admin_for_review.txt
+backend_for_review.txt
+inventory_structure_for_review.txt
+reservations_for_review.txt
+
+# =========================================
+# LOGS AND TEMPORARY FILES
+# =========================================
+
+logs/
+*.log
+*.tmp
+*.bak
+
+# =========================================
+# OPERATING SYSTEM
+# =========================================
+
+.DS_Store
+Thumbs.db

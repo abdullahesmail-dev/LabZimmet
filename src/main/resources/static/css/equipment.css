@@ -1,0 +1,1109 @@
+/* ============================================================
+   LabZimmet — Ekipmanlar Sayfası
+   (style.css üzerindeki değişkenleri kullanır.)
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   ÜRÜN GRID
+   ------------------------------------------------------------ */
+.lz-product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 22px;
+}
+
+/* ------------------------------------------------------------
+   ÜRÜN KARTI
+   ------------------------------------------------------------ */
+.lz-product {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--lz-surface);
+    border: 1px solid var(--lz-border);
+    border-radius: var(--lz-radius-lg);
+    box-shadow: var(--lz-shadow-xs);
+    overflow: hidden;
+    transition: transform var(--lz-transition),
+                box-shadow var(--lz-transition),
+                border-color var(--lz-transition);
+}
+
+.lz-product:hover {
+    transform: translateY(-4px);
+    border-color: #d6e0f0;
+    box-shadow: var(--lz-shadow-md);
+}
+
+.lz-product:focus-within {
+    border-color: var(--lz-primary);
+    box-shadow: var(--lz-ring);
+}
+
+/* ---- Görsel ---- */
+.lz-product-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    min-height: 300px; /* يكبر مربع الصورة */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fbff;
+    overflow: hidden;
+
+    border: 1.5px solid #d7e3f0;   /* حواف على مربع الصورة */
+    border-radius: 14px;           /* تدوير الحواف */
+    margin: 14px 14px 0;           /* يبعد مربع الصورة عن أطراف الكرت */
+}
+
+.lz-product-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;  /* يخلي الصورة أوضح وأكبر داخل الإطار */
+    padding: 10px;        /* مسافة بسيطة داخل مربع الصورة */
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.lz-product:hover .lz-product-media img {
+    transform: scale(1.05);
+}
+
+/* 3D yazıcı gibi şeffaf/kırpılmaması gereken görseller */
+.lz-product-media img.lz-photo-scene {
+    object-fit: contain;
+    padding: 14px;
+}
+
+/* ---- Bilgi alanı ---- */
+.lz-product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    padding: 18px 20px 20px;
+}
+
+.lz-product-info h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.015em;
+    color: var(--lz-text);
+}
+
+.lz-product-info p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--lz-text-muted);
+}
+
+/* ------------------------------------------------------------
+   DURUM ROZETLERİ
+   ------------------------------------------------------------ */
+.lz-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 11px 4px 9px;
+    border-radius: 999px;
+    background: var(--lz-surface-alt);
+    color: var(--lz-text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.lz-availability::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.lz-availability.is-available {
+    background: var(--lz-success-soft);
+    color: var(--lz-success);
+}
+
+.lz-availability.is-busy {
+    background: var(--lz-warning-soft);
+    color: var(--lz-warning);
+}
+
+/* ------------------------------------------------------------
+   KART AKSİYONU
+   ------------------------------------------------------------ */
+.lz-product-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin-top: auto;
+    padding: 13px 0 0;
+    border: none;
+    border-top: 1px solid var(--lz-border);
+    background: transparent;
+    color: var(--lz-primary);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--lz-transition);
+}
+
+.lz-product-action span {
+    display: inline-block;
+    font-size: 16px;
+    line-height: 1;
+    transition: transform var(--lz-transition);
+}
+
+.lz-product-action:hover {
+    color: var(--lz-primary-dark);
+}
+
+.lz-product-action:hover span {
+    transform: translateX(4px);
+}
+
+.lz-product-action:focus-visible {
+    outline: 2px solid var(--lz-primary);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+/* ------------------------------------------------------------
+   BOŞ DURUM
+   ------------------------------------------------------------ */
+.lz-empty {
+    margin-top: 6px;
+    padding: 52px 24px;
+    text-align: center;
+    background: var(--lz-surface);
+    border: 1px dashed var(--lz-border-strong);
+    border-radius: var(--lz-radius-lg);
+    animation: lz-fade-in .25s ease;
+}
+
+.lz-empty h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+}
+
+.lz-empty p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    color: var(--lz-text-muted);
+}
+
+.lz-empty button {
+    padding: 10px 20px;
+    border: 1px solid var(--lz-primary);
+    border-radius: 999px;
+    background: var(--lz-primary-soft);
+    color: var(--lz-primary-dark);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--lz-transition),
+                color var(--lz-transition),
+                box-shadow var(--lz-transition);
+}
+
+.lz-empty button:hover {
+    background: var(--lz-primary);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, .25);
+}
+
+/* ------------------------------------------------------------
+   VERİ NOTU
+   ------------------------------------------------------------ */
+.lz-data-note {
+    margin: 34px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--lz-border);
+    font-size: 12.5px;
+    color: var(--lz-text-soft);
+    text-align: center;
+}
+
+/* ============================================================
+   EKİPMAN DETAY MODALI
+   ============================================================ */
+.lz-details-modal {
+    width: min(760px, calc(100vw - 32px));
+}
+
+.lz-details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: start;
+    padding: 22px 26px 10px;
+}
+
+.lz-details-image-wrap {
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--lz-border);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f2f6fd 0%, #e7eefb 100%);
+}
+
+#lzDetailsImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lz-details-text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.lz-details-text h3 {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.lz-details-text p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--lz-text-muted);
+}
+
+#lzShowBooking {
+    margin-top: 8px;
+}
+
+.lz-busy-hint {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--lz-warning-soft);
+    color: var(--lz-warning);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+/* ------------------------------------------------------------
+   REZERVASYON FORMU (DEMO)
+   ------------------------------------------------------------ */
+.lz-booking-form {
+    display: grid;
+    gap: 14px;
+    margin: 6px 26px 26px;
+    padding: 20px;
+    border: 1px solid var(--lz-border);
+    border-radius: 16px;
+    background: var(--lz-surface-alt);
+    animation: lz-fade-in .22s ease;
+}
+
+.lz-booking-form h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.lz-date-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.lz-date-fields > div {
+    min-width: 0;
+}
+
+.lz-date-fields label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--lz-text-muted);
+}
+
+.lz-date-fields input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--lz-border-strong);
+    border-radius: 10px;
+    background: var(--lz-surface);
+    font-size: 14px;
+    color: var(--lz-text);
+    transition: border-color var(--lz-transition),
+                box-shadow var(--lz-transition);
+}
+
+.lz-date-fields input:focus {
+    outline: none;
+    border-color: var(--lz-primary);
+    box-shadow: var(--lz-ring);
+}
+
+.lz-booking-form .lz-primary-button {
+    margin-top: 2px;
+}
+
+.lz-booking-feedback {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--lz-primary-soft);
+    color: var(--lz-primary-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* ------------------------------------------------------------
+   EKİPMAN SAYFASI RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 860px) {
+    .lz-details-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 20px 22px 8px;
+    }
+
+    .lz-details-image-wrap {
+        aspect-ratio: 16 / 10;
+    }
+
+    .lz-booking-form {
+        margin: 6px 22px 22px;
+        padding: 18px;
+    }
+}
+
+@media (max-width: 640px) {
+    .lz-product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+    }
+
+    .lz-product-info {
+        padding: 16px 16px 18px;
+    }
+
+    .lz-details-layout {
+        padding: 18px 18px 8px;
+    }
+
+    .lz-booking-form {
+        margin: 6px 18px 18px;
+        padding: 16px;
+    }
+
+    .lz-date-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .lz-empty {
+        padding: 40px 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .lz-product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   LABZIMMET - EQUIPMENT PAGE LAYOUT FIX
+   ========================================== */
+
+:root {
+    --lz-bg: #f6f8fc;
+    --lz-surface: #ffffff;
+    --lz-surface-alt: #f1f4fa;
+    --lz-border: #e3e8f0;
+    --lz-border-strong: #cfd8e5;
+    --lz-text: #0f172a;
+    --lz-text-muted: #5b6b82;
+    --lz-text-soft: #8a97a8;
+    --lz-primary: #1d4ed8;
+    --lz-primary-dark: #1e40af;
+    --lz-primary-soft: #eff4ff;
+    --lz-success: #12805c;
+    --lz-success-soft: #e7f6ef;
+    --lz-warning: #b45309;
+    --lz-warning-soft: #fdf1e0;
+    --lz-radius: 12px;
+    --lz-radius-lg: 18px;
+    --lz-radius-xl: 24px;
+    --lz-shadow-xs: 0 1px 2px rgba(15,23,42,.06);
+    --lz-shadow-md: 0 12px 32px rgba(15,23,42,.10);
+    --lz-shadow-lg: 0 28px 70px rgba(15,23,42,.20);
+    --lz-ring: 0 0 0 4px rgba(29,78,216,.16);
+    --lz-transition: 180ms ease;
+}
+
+body {
+    background: var(--lz-bg);
+    color: var(--lz-text);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* HEADER */
+
+.lz-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #ffffff;
+    border-bottom: 1px solid var(--lz-border);
+}
+
+.lz-header-inner {
+    width: min(1180px, calc(100% - 32px));
+    min-height: 72px;
+    margin: 0 auto;
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.lz-logo {
+    font-size: 20px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--lz-text);
+    text-decoration: none;
+}
+
+.lz-logo span {
+    color: var(--lz-primary);
+}
+
+.lz-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--lz-text-muted);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.lz-icon-button:hover {
+    background: var(--lz-surface-alt);
+}
+
+.lz-icon-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* SEARCH */
+
+.lz-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    max-width: 520px;
+    height: 44px;
+    padding: 0 16px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: var(--lz-surface-alt);
+}
+
+.lz-search svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--lz-text-soft);
+}
+
+.lz-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--lz-text);
+    font-size: 14px;
+}
+
+.lz-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ACCOUNT BUTTON */
+
+.lz-account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--lz-border-strong);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--lz-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lz-account-button svg {
+    width: 18px;
+    height: 18px;
+    color: var(--lz-primary);
+}
+
+.lz-account-button:hover {
+    background: var(--lz-primary-soft);
+    border-color: var(--lz-primary);
+}
+
+/* PAGE LAYOUT */
+
+.lz-page {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 40px 0 64px;
+}
+
+.lz-page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 34px;
+}
+
+.lz-eyebrow {
+    color: var(--lz-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.lz-page-heading h1 {
+    margin: 8px 0;
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.lz-page-heading p {
+    max-width: 600px;
+    margin: 0;
+    color: var(--lz-text-muted);
+    font-size: 15px;
+}
+
+.lz-results-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lz-results-controls label {
+    color: var(--lz-text-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lz-results-controls select {
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--lz-border-strong);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--lz-text);
+}
+
+.lz-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.lz-list-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.lz-list-heading p {
+    margin: 0;
+    color: var(--lz-text-muted);
+    font-size: 13px;
+}
+
+/* SIDE MENU */
+
+.lz-menu-dialog {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(330px, 88vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 20px;
+    border: none;
+    border-radius: 0 20px 20px 0;
+    background: #ffffff;
+    color: var(--lz-text);
+    box-shadow: var(--lz-shadow-lg);
+}
+
+.lz-menu-dialog::backdrop,
+.lz-modal::backdrop {
+    background: rgba(15,23,42,.55);
+}
+
+.lz-drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--lz-border);
+}
+
+.lz-drawer-links {
+    display: grid;
+    gap: 8px;
+    padding-top: 20px;
+}
+
+.lz-drawer-links a,
+.lz-drawer-links .is-unavailable {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--lz-text-muted);
+    text-decoration: none;
+}
+
+.lz-drawer-links a:hover {
+    background: var(--lz-surface-alt);
+}
+
+.lz-drawer-links .is-current {
+    background: var(--lz-primary-soft);
+    color: var(--lz-primary);
+}
+
+.lz-drawer-note {
+    margin-top: 30px;
+    color: var(--lz-text-muted);
+    font-size: 13px;
+}
+
+/* DIALOGS */
+
+.lz-modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: none;
+    border-radius: 22px;
+    background: #ffffff;
+    color: var(--lz-text);
+    box-shadow: var(--lz-shadow-lg);
+}
+
+.lz-modal.lz-details-modal {
+    width: min(760px, calc(100vw - 32px));
+}
+
+.lz-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 26px 18px;
+    border-bottom: 1px solid var(--lz-border);
+}
+
+.lz-modal-header h2 {
+    margin: 4px 0 0;
+    font-size: 23px;
+}
+
+.lz-modal-lead {
+    margin: 0;
+    padding: 18px 26px 0;
+    color: var(--lz-text-muted);
+    font-size: 14px;
+}
+
+.lz-modal-form {
+    display: grid;
+    gap: 10px;
+    padding: 18px 26px 10px;
+}
+
+.lz-modal-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.lz-modal-form input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--lz-border-strong);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--lz-text);
+}
+
+.lz-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--lz-primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lz-primary-button:hover:not(:disabled) {
+    background: var(--lz-primary-dark);
+}
+
+.lz-demo-note {
+    margin: 16px 26px 24px;
+    color: var(--lz-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lz-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 100;
+    max-width: calc(100% - 32px);
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #ffffff;
+    transform: translateX(-50%);
+}
+
+.lz-booking-feedback.is-error {
+    background: #fff0ea;
+    color: #934529;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 720px) {
+    .lz-header-inner {
+        flex-wrap: wrap;
+    }
+
+    .lz-search {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+        margin-left: 0;
+    }
+
+    .lz-page-heading {
+        align-items: flex-start;
+    }
+
+    .lz-modal-header {
+        padding: 20px;
+    }
+
+    .lz-modal-form {
+        padding: 18px 20px;
+    }
+
+    
+}
+
+
+/* ==========================================
+   LABZIMMET - HEADER SIZE AND ALIGNMENT
+   ========================================== */
+
+.lz-header-inner {
+    width: calc(100% - 48px);
+    max-width: 1700px;
+    min-height: 84px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+/* MENU BUTTON */
+
+.lz-header .lz-icon-button {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.lz-header .lz-icon-button svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* LOGO */
+
+.lz-logo {
+    flex-shrink: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+/* SEARCH - USE AVAILABLE SPACE */
+
+.lz-header .lz-search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+
+    height: 54px;
+    margin-left: 0;
+    padding: 0 20px;
+
+    gap: 14px;
+}
+
+.lz-header .lz-search input {
+    width: 100%;
+    font-size: 16px;
+}
+
+.lz-header .lz-search svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* LOGIN / LOGOUT BUTTON */
+
+.lz-header .lz-account-button {
+    flex-shrink: 0;
+    min-height: 52px;
+    padding: 0 24px;
+
+    font-size: 16px;
+    font-weight: 700;
+    gap: 10px;
+}
+
+.lz-header .lz-account-button svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .lz-header-inner {
+        width: calc(100% - 32px);
+        gap: 14px;
+    }
+
+    .lz-logo {
+        font-size: 22px;
+    }
+
+    .lz-header .lz-account-button {
+        padding: 0 16px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 720px) {
+    .lz-header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        min-height: auto;
+        padding: 12px 0;
+        gap: 12px;
+    }
+
+    .lz-logo {
+        font-size: 21px;
+    }
+
+    .lz-header .lz-search {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+        height: 50px;
+    }
+
+    .lz-header .lz-account-button {
+        margin-left: auto;
+        min-height: 46px;
+        padding: 0 15px;
+        font-size: 14px;
+    }
+}
+
+
+
+/* ==========================================
+   LABZIMMET - WIDE PAGE ALIGNMENT
+   ========================================== */
+
+/* Desktop */
+@media (min-width: 1000px) {
+
+    /* Same outer width for header and page */
+    .lz-header-inner,
+    .lz-page {
+        width: min(1700px, calc(100% - 48px));
+        max-width: none;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Align page content with LabZimmet logo */
+    .lz-page {
+        box-sizing: border-box;
+        padding: 45px 0 80px 70px;
+    }
+
+    /* Four equally sized equipment cards */
+    .lz-product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+    }
+}
+
+/* Tablet */
+@media (min-width: 641px) and (max-width: 999px) {
+
+    .lz-page {
+        width: calc(100% - 40px);
+        max-width: none;
+        margin: 0 auto;
+        padding: 35px 0 65px;
+    }
+
+    .lz-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+
+    .lz-page {
+        width: calc(100% - 32px);
+        max-width: none;
+        margin: 0 auto;
+        padding: 28px 0 50px;
+    }
+
+    .lz-product-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+/* ========================================
+   LOGIN / REGISTRATION SWITCH
+======================================== */
+
+.lz-auth-switch {
+    margin: 14px 26px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.lz-auth-switch button {
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: #2446bb;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lz-auth-switch button:hover {
+    text-decoration: underline;
+}
+
+.lz-auth-switch button:focus-visible {
+    outline: 2px solid #2446bb;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+/* REGISTRATION MODAL */
+
+.lz-register-modal {
+    max-height: 90vh;
+    overflow-y: auto;
+}
