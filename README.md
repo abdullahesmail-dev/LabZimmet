@@ -1,124 +1,333 @@
-LabZimmet
-University laboratory equipment reservations and inventory management, built with Java and Spring Boot.
 
+# LabZimmet
 
+**University Laboratory Equipment Reservation & Inventory Management System**
 
+![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.2-6DB33F?logo=springboot&logoColor=white)
+![Database](https://img.shields.io/badge/Database-H2-3568A8)
+![Status](https://img.shields.io/badge/Status-In_Development-orange)
 
-LabZimmet helps universities manage shared laboratory equipment from the initial reservation request through staff approval, physical handover, and return. It connects a student-facing equipment catalog with an administrative workflow and tracks equipment types separately from individual physical units.
-Project status: An academic software project under active development. It is designed for local demonstration and learning, not yet validated for production use.
+## Overview
 
-Features
-For students
-- Browse a catalog of laboratory equipment with names, models, and photos.
-- Search and inspect equipment details.
-- Register, sign in, and submit requests for a selected date range.
-- View their own reservations and follow their status.
-For administrators
-- Review reservation requests and approve or reject them.
-- Assign a specific physical equipment unit to an approved reservation.
+LabZimmet is a web-based system designed to manage university laboratory equipment, inventory, and reservations.
+
+The platform allows students to browse available equipment, submit reservation requests, and track their reservation status. Laboratory administrators can manage equipment records, review requests, approve reservations, and record equipment checkout and return.
+
+LabZimmet distinguishes between equipment types and individual physical units, making it possible to maintain inventory records and track equipment custody.
+
+> **Project Status:** An academic software project under active development, intended for learning and local demonstration. It has not yet been validated for production use.
+
+---
+
+## Features
+
+### Student Features
+
+- Browse laboratory equipment with images and detailed information.
+- Search for equipment by name or model.
+- Create an account and sign in securely.
+- Request equipment for selected dates.
+- View personal reservation records.
+- Track reservation status.
+
+### Administrator Features
+
+- Review incoming reservation requests.
+- Approve or reject reservations.
+- Assign physical equipment units to approved reservations.
 - Record equipment checkout and return.
-- Browse inventory by university and department.
-- Create equipment records, add physical units, and increase stock.
+- Manage inventory by university and department.
+- Register new equipment types.
+- Increase equipment stock.
 - Upload equipment images.
-Application fundamentals
-- Role-based authorization for student and administrator actions.
-- Server-side validation and persistent reservation records.
-- Password hashing with BCrypt and CSRF protection for form submissions.
-- A relational data model linking users, universities, departments, equipment, units, and reservations.
-How it works
-1. Discover: A student searches the catalog and selects an equipment type.
-2. Request: The student submits the intended borrowing dates. The request starts as PENDING.
-3. Review: An administrator approves or rejects the request. Approval assigns an eligible physical unit.
-4. Checkout: Staff record the handover of the approved unit.
-5. Return: Staff record the unit's return, preserving the reservation history.
-This distinction between a catalog item and a serialized physical unit makes it possible to track custody rather than only count stock.
-Tech stack
-Layer	Technology
-Backend	Java 25, Spring Boot 4.1.2, Spring MVC
-Templates	Thymeleaf
-Frontend	HTML, CSS, JavaScript
-Authentication	Spring Security, BCrypt
-Persistence	Spring Data JPA, Hibernate, H2
-Build and tests	Maven Wrapper, JUnit / Spring Boot Test
 
+### Security
 
-Project structure
+- Role-based authentication and authorization.
+- Password hashing with BCrypt.
+- Spring Security integration.
+- CSRF protection.
+- Server-side input validation.
+- Student-specific reservation records.
+
+---
+
+## Technology Stack
+
+| Category | Technology |
+|----------|------------|
+| Backend | Java 25 |
+| Framework | Spring Boot 4.1.2 |
+| Architecture | Spring MVC |
+| Frontend | HTML5, CSS3, JavaScript |
+| Template Engine | Thymeleaf |
+| Security | Spring Security |
+| Database | H2 Database |
+| Persistence | Spring Data JPA, Hibernate |
+| Build Tool | Maven |
+| Testing | JUnit, Spring Boot Test |
+| Development Environment | Visual Studio Code |
+
+---
+
+## System Workflow
+
+The reservation process follows five main stages.
+
+### 1. Equipment Discovery
+
+Students browse the equipment catalog and select the equipment they need.
+
+### 2. Reservation Request
+
+Students choose their intended reservation dates and submit a request.
+
+New requests are initially marked as `PENDING`.
+
+### 3. Administrator Review
+
+An administrator reviews the request and either approves or rejects it.
+
+When approving a reservation, the administrator assigns a specific physical equipment unit.
+
+### 4. Equipment Checkout
+
+After an approved reservation is ready, laboratory staff record the physical handover of the equipment.
+
+### 5. Equipment Return
+
+When the equipment is returned, staff record the return and preserve the reservation history.
+
+---
+
+## Project Structure
+
+```text
 LabZimmet/
-├── .mvn/                         # Maven Wrapper configuration
-├── mvnw / mvnw.cmd                # Maven Wrapper scripts
-├── pom.xml                        # Dependencies and build configuration
+│
+├── .mvn/
+│   └── wrapper/
+│
 ├── src/
 │   ├── main/
-│   │   ├── java/com/labzimmet/
-│   │   │   ├── config/           # Security and application initialization
-│   │   │   ├── controller/       # Page and request handlers
-│   │   │   ├── entity/           # Domain model
-│   │   │   ├── repository/       # Data access
-│   │   │   └── service/          # Business rules
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── labzimmet/
+│   │   │           ├── config/
+│   │   │           ├── controller/
+│   │   │           ├── entity/
+│   │   │           ├── repository/
+│   │   │           ├── service/
+│   │   │           └── LabzimmetApplication.java
+│   │   │
 │   │   └── resources/
-│   │       ├── templates/        # Thymeleaf pages
-│   │       ├── static/           # Styles, scripts, and bundled images
+│   │       ├── static/
+│   │       │   ├── css/
+│   │       │   ├── js/
+│   │       │   └── images/
+│   │       │
+│   │       ├── templates/
+│   │       │   ├── index.html
+│   │       │   ├── equipment.html
+│   │       │   ├── reservations.html
+│   │       │   └── admin.html
+│   │       │
 │   │       └── application.properties
-│   └── test/                      # Unit and integration tests
+│   │
+│   └── test/
+│
+├── .gitignore
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
 └── README.md
-Runtime database files, backups, and uploaded images are deliberately excluded from the structure above; they are local application data, not source code to publish.
-Getting started
-Prerequisites
-- JDK 25 (the version targeted by the project)
-- Git to clone the repository
-- A terminal or IDE such as VS Code
-Maven does not need to be installed separately because the project includes the Maven Wrapper.
-Run locally
-Clone the repository from its GitHub page and open the LabZimmet folder. Then run:
+```
 
-Windows (PowerShell)
+Runtime database files, backups, and uploaded images should remain outside the public repository.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure the following tools are available:
+
+- Java Development Kit (JDK) 25
+- Git
+- Visual Studio Code or another Java IDE
+
+The project includes Maven Wrapper, so Maven does not need to be installed separately.
+
+### Installation
+
+**1. Clone the repository**
+
+Open your GitHub repository, copy its HTTPS URL, and run:
+
+```bash
+git clone <repository-url>
+```
+
+Replace `<repository-url>` with the actual URL.
+
+**2. Open the project directory**
+
+```bash
+cd LabZimmet
+```
+
+**3. Run the application**
+
+On Windows:
+
+```powershell
 .\mvnw.cmd spring-boot:run
-macOS / Linux
+```
+
+On macOS or Linux:
+
+```bash
 ./mvnw spring-boot:run
-Open http://localhost:8080 after the application starts.
+```
 
-The default development setup uses a local file-backed H2 database. The working directory matters because the database and equipment photo paths are relative to it. Use the repository root when starting the application.
-First-time administrator setup
-The project supports an opt-in administrator bootstrap through environment variables. For local setup in PowerShell:
+**4. Open the application**
+
+After the server starts, navigate to:
+
+http://localhost:8080
+
+### Database Configuration
+
+LabZimmet uses a local H2 database for development.
+
+The database stores:
+
+- Student and administrator accounts.
+- Universities and departments.
+- Equipment types and physical units.
+- Reservation requests and statuses.
+- Equipment assignment and return records.
+
+The application uses file-based database storage. Database and uploaded-image paths depend on the application's working directory.
+
+---
+
+## Administrator Setup
+
+For first-time local setup, an administrator account can be created using environment variables.
+
+On Windows PowerShell:
+
+```powershell
 $env:LABZIMMET_BOOTSTRAP_ADMIN = "true"
+
 $env:LABZIMMET_ADMIN_NAME = "Local Administrator"
+
 $env:LABZIMMET_ADMIN_EMAIL = "admin@example.test"
+
 $adminPassword = Read-Host "Administrator password" -AsSecureString
+
 $env:LABZIMMET_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $adminPassword).Password
+
 .\mvnw.cmd spring-boot:run
-Use a unique password of at least 12 characters and no more than 72 UTF-8 bytes. Never commit real credentials. Disable the bootstrap flag after initial account creation. A new database also needs initial university/department records; the optional DemoInventorySeeder can provide sample academic data when configured for local development.
-Run tests
-Windows
+```
+
+Use a unique password containing at least 12 characters and no more than 72 UTF-8 bytes.
+
+After creating the administrator account, disable the bootstrap flag for subsequent launches.
+
+A new database also requires initial university and department records. The project's optional demo inventory seeder can provide sample data when enabled for local development.
+
+**Never commit administrator passwords or other credentials to the repository.**
+
+---
+
+## Main Application Pages
+
+| Page | Route | Description |
+|------|-------|-------------|
+| Home | `/` | Application overview |
+| Equipment | `/ekipmanlar` | Equipment catalog and reservations |
+| My Reservations | `/rezervasyonlar` | Personal reservation history |
+| Administration | `/yonetim` | Reservation and inventory management |
+
+The application interface is primarily in Turkish.
+
+---
+
+## Running Tests
+
+The project includes automated tests for application functionality and selected security and reservation workflows.
+
+Run the test suite on Windows:
+
+```powershell
 .\mvnw.cmd test
-macOS / Linux
+```
+
+On macOS or Linux:
+
+```bash
 ./mvnw test
-Main pages
-Page	Route	Purpose
-Home	/	Project overview and navigation
-Equipment	/ekipmanlar	Search, equipment details, and reservation requests
-My Reservations	/rezervasyonlar	Student-specific reservation history
-Administration	/yonetim	Reservation decisions and equipment operations
+```
 
+---
 
-The interface is primarily in Turkish.
-Development roadmap
-- Strengthen unit-level custody checks for overdue and concurrent checkout scenarios.
-- Improve date-range availability before request submission.
-- Complete and verify student reservation editing, cancellation, and extension workflows.
-- Add equipment condition tracking and clearer handling of unavailable units.
-- Improve deployment configuration, database migrations, and backup/restore procedures.
-- Expand automated tests and refine responsive UI consistency.
-Security and deployment notes
-Do not publish or deploy a working data directory as part of the source repository. Keep the following out of Git:
-- data/ — H2 database files, which may contain user records and password hashes
-- backups/ — database copies
-- uploads/ — user-uploaded equipment images
-- .env and other files containing credentials
-- target/ — generated build output
-Review the existing .gitignore and git status before the first commit. An ignore rule does not remove a file already tracked by Git or erase it from commit history. Also review application.properties for local credentials and environment-specific settings.
+## Development Roadmap
 
-This project is not production-ready until its security configuration, custody rules, persistence, and deployment behavior have been validated for the intended environment.
-Contributing
-Bug reports and focused improvement proposals are welcome. For code contributions, keep changes small, explain their effect on reservation or inventory rules, and run the test suite before opening a pull request.
-License
-No license has been declared for this project. Add a LICENSE file before inviting unrestricted reuse or redistribution.
+Planned improvements include:
+
+- Stronger equipment checkout and overdue custody safeguards.
+- Improved availability checking for selected date ranges.
+- Further validation of reservation editing and cancellation.
+- Reservation extension and shortening workflows.
+- Equipment condition monitoring.
+- Improved administrator usability.
+- Database migrations and backup procedures.
+- Expanded integration testing.
+- Improved responsive design.
+
+---
+
+## Security Considerations
+
+Before making the repository public, ensure that the following files and directories are excluded from version control:
+
+```gitignore
+/data/
+/backups/
+/uploads/
+/target/
+
+.env
+.env.*
+!.env.example
+
+*.log
+```
+
+These rules should be merged into the existing `.gitignore`.
+
+Git ignore rules do not remove files that were already committed.
+
+Review the repository history, application settings, and configuration files before publishing.
+
+**LabZimmet is not currently intended for production deployment without additional security, persistence, and operational validation.**
+
+---
+
+## Contributing
+
+Bug reports, suggestions, and improvements are welcome.
+
+Contributions should maintain the existing project architecture, include appropriate tests, and avoid unnecessary changes to established reservation and inventory rules.
+
+---
+
+## License
+
+No open-source license has been declared yet.
+
+A `LICENSE` file should be added if the project is intended for open-source distribution.
