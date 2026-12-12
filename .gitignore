@@ -89,3 +89,13 @@ logs/
 
 .DS_Store
 Thumbs.db
+# Suggested additions to the existing .gitignore before publishing
+# Merge with (do not blindly overwrite) your current .gitignore
+/data/
+/backups/
+/uploads/
+/target/
+.env
+.env.*
+!.env.example
+*.log
