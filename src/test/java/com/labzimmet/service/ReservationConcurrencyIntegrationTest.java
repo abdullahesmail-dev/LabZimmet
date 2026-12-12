@@ -28,6 +28,7 @@ import javax.sql.DataSource;
 
 import java.sql.Connection;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import java.util.concurrent.Callable;
@@ -80,6 +81,15 @@ class ReservationConcurrencyIntegrationTest {
         Long firstReservationId,
         Long secondReservationId,
         Long unitId
+    ) {}
+
+    private record ApprovalScenario(
+        Long equipmentId,
+        Long firstReservationId,
+        Long secondReservationId,
+        Long firstUnitId,
+        Long secondUnitId,
+        long totalUnits
     ) {}
 
     // =========================================
@@ -233,6 +243,95 @@ class ReservationConcurrencyIntegrationTest {
         return scenario;
     }
 
+    private ApprovalScenario createApprovalScenario() {
+
+        TransactionTemplate transaction =
+            new TransactionTemplate(transactionManager);
+
+        ApprovalScenario scenario = transaction.execute(status -> {
+
+            String suffix = UUID.randomUUID()
+                .toString()
+                .substring(0, 8);
+
+            University university = universityRepository
+                .saveAndFlush(
+                    new University("Approval University " + suffix)
+                );
+
+            Department department = departmentRepository
+                .saveAndFlush(
+                    new Department("Approval Department", university)
+                );
+
+            Equipment equipment = equipmentRepository
+                .saveAndFlush(
+                    new Equipment(
+                        "Approval Test Device",
+                        "Test Model",
+                        university,
+                        department
+                    )
+                );
+
+            EquipmentUnit firstUnit = unitRepository.saveAndFlush(
+                new EquipmentUnit("APPROVAL-A-" + suffix, equipment)
+            );
+            EquipmentUnit secondUnit = unitRepository.saveAndFlush(
+                new EquipmentUnit("APPROVAL-B-" + suffix, equipment)
+            );
+
+            AppUser firstStudent = userRepository.saveAndFlush(
+                new AppUser(
+                    "Approval Student One",
+                    "approval-one-" + suffix + "@example.test",
+                    "test-only-hash",
+                    AppUser.Role.STUDENT
+                )
+            );
+            AppUser secondStudent = userRepository.saveAndFlush(
+                new AppUser(
+                    "Approval Student Two",
+                    "approval-two-" + suffix + "@example.test",
+                    "test-only-hash",
+                    AppUser.Role.STUDENT
+                )
+            );
+
+            LocalDate startDate = LocalDate.now().plusDays(1);
+            LocalDate endDate = startDate.plusDays(2);
+
+            Reservation first = reservationRepository.saveAndFlush(
+                new Reservation(
+                    firstStudent,
+                    equipment,
+                    startDate,
+                    endDate
+                )
+            );
+            Reservation second = reservationRepository.saveAndFlush(
+                new Reservation(
+                    secondStudent,
+                    equipment,
+                    startDate,
+                    endDate
+                )
+            );
+
+            return new ApprovalScenario(
+                equipment.getId(),
+                first.getId(),
+                second.getId(),
+                firstUnit.getId(),
+                secondUnit.getId(),
+                unitRepository.countByEquipment_Id(equipment.getId())
+            );
+        });
+
+        assertNotNull(scenario);
+        return scenario;
+    }
+
     // =========================================
     // START TWO OPERATIONS TOGETHER
     // =========================================
@@ -288,6 +387,18 @@ class ReservationConcurrencyIntegrationTest {
 
         } catch (IllegalStateException expected) {
 
+            return false;
+        }
+    }
+
+    private boolean attemptApproval(
+            Long reservationId,
+            Long unitId) {
+
+        try {
+            reservationService.approveReservation(reservationId, unitId);
+            return true;
+        } catch (IllegalStateException expected) {
             return false;
         }
     }
@@ -497,6 +608,112 @@ class ReservationConcurrencyIntegrationTest {
 
         } finally {
 
+            start.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void concurrentApprovalsForDifferentUnitsRespectEquipmentStock()
+            throws Exception {
+
+        ApprovalScenario scenario = createApprovalScenario();
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch equipmentLockAcquired = new CountDownLatch(1);
+        CountDownLatch releaseEquipmentLock = new CountDownLatch(1);
+
+        try {
+            Future<Void> lockHolder = executor.submit(() ->
+                new TransactionTemplate(transactionManager).execute(status -> {
+                    equipmentRepository.findByIdForUpdate(
+                        scenario.equipmentId()
+                    ).orElseThrow();
+                    equipmentLockAcquired.countDown();
+
+                    try {
+                        if (!releaseEquipmentLock.await(
+                                10,
+                                TimeUnit.SECONDS)) {
+                            throw new IllegalStateException(
+                                "Equipment lock release timed out."
+                            );
+                        }
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException(exception);
+                    }
+
+                    return null;
+                })
+            );
+
+            assertTrue(
+                equipmentLockAcquired.await(10, TimeUnit.SECONDS),
+                "The equipment row must be locked before approvals start."
+            );
+
+            Future<Boolean> first = submitTogether(
+                executor,
+                ready,
+                start,
+                () -> attemptApproval(
+                    scenario.firstReservationId(),
+                    scenario.firstUnitId()
+                )
+            );
+            Future<Boolean> second = submitTogether(
+                executor,
+                ready,
+                start,
+                () -> attemptApproval(
+                    scenario.secondReservationId(),
+                    scenario.secondUnitId()
+                )
+            );
+
+            releaseWorkers(ready, start);
+
+            Thread.sleep(250);
+            assertFalse(
+                first.isDone() || second.isDone(),
+                "Approvals must wait for the equipment-level lock."
+            );
+
+            releaseEquipmentLock.countDown();
+            lockHolder.get(10, TimeUnit.SECONDS);
+
+            assertTrue(first.get(25, TimeUnit.SECONDS));
+            assertTrue(second.get(25, TimeUnit.SECONDS));
+
+            Reservation firstSaved = reservationRepository
+                .findById(scenario.firstReservationId())
+                .orElseThrow();
+            Reservation secondSaved = reservationRepository
+                .findById(scenario.secondReservationId())
+                .orElseThrow();
+
+            long approvedReservations = List.of(firstSaved, secondSaved)
+                .stream()
+                .filter(reservation -> reservation.getStatus()
+                    == Reservation.Status.APPROVED)
+                .count();
+
+            assertEquals(2L, approvedReservations);
+            assertTrue(
+                approvedReservations <= scenario.totalUnits(),
+                "Approved reservations must not exceed equipment stock."
+            );
+
+            assertEquals(Reservation.Status.APPROVED, firstSaved.getStatus());
+            assertEquals(Reservation.Status.APPROVED, secondSaved.getStatus());
+            assertNotEquals(
+                firstSaved.getEquipmentUnit().getId(),
+                secondSaved.getEquipmentUnit().getId()
+            );
+        } finally {
+            releaseEquipmentLock.countDown();
             start.countDown();
             executor.shutdownNow();
         }

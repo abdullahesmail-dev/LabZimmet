@@ -35,6 +35,9 @@ class ReservationServiceTests {
     private EquipmentRepository equipmentRepository;
 
     @Autowired
+    private EquipmentUnitRepository unitRepository;
+
+    @Autowired
     private ReservationRepository reservationRepository;
 
     @PersistenceContext
@@ -56,6 +59,11 @@ class ReservationServiceTests {
         // Ekipman oluştur
         Equipment equipment = equipmentRepository.save(
             new Equipment("Arduino Uno", "R3", university, department)
+        );
+
+        // Fiziksel cihaz oluştur
+        unitRepository.save(
+            new EquipmentUnit("SERVICE-ARD-001", equipment)
         );
 
         // Test öğrencisini kaydet

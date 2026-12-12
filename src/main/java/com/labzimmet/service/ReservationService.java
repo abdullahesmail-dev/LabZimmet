@@ -93,6 +93,21 @@ public class ReservationService {
                 "Ekipman bulunamadı."
             ));
 
+        long availableUnits = unitRepository
+            .countAvailableUnitsForDateRange(
+                equipmentId,
+                startDate,
+                endDate,
+                Reservation.Status.APPROVED,
+                Reservation.Status.CHECKED_OUT
+            );
+
+        if (availableUnits == 0) {
+            throw new IllegalStateException(
+                "Seçilen tarihlerde uygun fiziksel cihaz bulunmuyor."
+            );
+        }
+
         Reservation reservation = new Reservation(
             student,
             equipment,
@@ -140,6 +155,30 @@ public class ReservationService {
             );
         }
 
+        // Serialize approvals for the same equipment, even when they
+        // target different physical units. This keeps stock validation
+        // consistent across all units belonging to the equipment.
+        Equipment equipment = equipmentRepository
+            .findByIdForUpdate(reservation.getEquipment().getId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Ekipman bulunamadı."
+            ));
+
+        long availableUnits = unitRepository
+            .countAvailableUnitsForDateRange(
+                equipment.getId(),
+                reservation.getStartDate(),
+                reservation.getEndDate(),
+                Reservation.Status.APPROVED,
+                Reservation.Status.CHECKED_OUT
+            );
+
+        if (availableUnits == 0) {
+            throw new IllegalStateException(
+                "Seçilen tarihlerde uygun fiziksel cihaz bulunmuyor."
+            );
+        }
+
         // Fiziksel cihazı kilitle
         EquipmentUnit unit = unitRepository
             .findByIdForUpdate(equipmentUnitId)
@@ -148,8 +187,7 @@ public class ReservationService {
             ));
 
         // Seçilen cihazın ekipman türünü kontrol et
-        if (!reservation.getEquipment().getId().equals(
-                unit.getEquipment().getId())) {
+        if (!equipment.getId().equals(unit.getEquipment().getId())) {
 
             throw new IllegalArgumentException(
                 "Cihaz, rezervasyondaki ekipmanla eşleşmiyor."

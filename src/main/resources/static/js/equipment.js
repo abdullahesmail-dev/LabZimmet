@@ -73,6 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.dataset.signedIn === "true";
 
     let activeCard = null;
+    let pendingReservationResumeUrl = null;
 
     // ========================================
     // SEARCH NORMALIZATION
@@ -206,6 +207,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
         loginForm.reset();
 
+        const currentParams = new URLSearchParams(
+            window.location.search
+        );
+        const redirectInput = document.getElementById(
+            "lzReservationRedirect"
+        );
+
+        if (redirectInput && pendingReservationResumeUrl) {
+            redirectInput.value = pendingReservationResumeUrl;
+        } else if (
+            redirectInput &&
+            currentParams.has("resumeReservation")
+        ) {
+            redirectInput.value =
+                "/ekipmanlar?resumeReservation"
+                + `&equipmentId=${encodeURIComponent(
+                    currentParams.get("equipmentId") || ""
+                )}`;
+
+            if (currentParams.has("startDate")) {
+                redirectInput.value += `&startDate=${encodeURIComponent(
+                    currentParams.get("startDate") || ""
+                )}`;
+            }
+
+            if (currentParams.has("endDate")) {
+                redirectInput.value += `&endDate=${encodeURIComponent(
+                    currentParams.get("endDate") || ""
+                )}`;
+            }
+        }
+
         if (!loginDialog.open) {
             loginDialog.showModal();
         }
@@ -258,12 +291,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const productImage =
             card.querySelector("img");
 
-        const requestable =
-            card.dataset.status === "requestable" &&
-            /^[1-9]\d*$/.test(card.dataset.id || "");
-
         const available =
             card.dataset.status === "available";
+
+        const realEquipment =
+            /^[1-9]\d*$/.test(card.dataset.id || "");
+
+        const bookable =
+            realEquipment &&
+            card.dataset.bookable === "true" &&
+            Number(card.dataset.totalCount) > 0;
 
         const statusElement =
             document.getElementById("lzDetailsStatus");
@@ -307,17 +344,33 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         // PRODUCT STATUS
-        statusElement.textContent =
-            requestable
-                ? "Talep Alınabilir"
-                : available
-                    ? "Mevcut (örnek)"
-                    : "Kullanımda (örnek)";
+        if (realEquipment) {
+            const availableCount =
+                Number(card.dataset.availableCount || 0);
+            const totalCount =
+                Number(card.dataset.totalCount || 0);
+
+            statusElement.textContent = totalCount === 0
+                ? "Stokta yok"
+                : availableCount > 0
+                    ? `Bugün uygun: ${availableCount} / ${totalCount}`
+                    : `Bugün uygun değil: 0 / ${totalCount}`;
+        } else {
+            statusElement.textContent = available
+                ? "Mevcut (örnek)"
+                : "Kullanımda (örnek)";
+        }
 
         statusElement.className =
             "lz-availability";
 
-        if (!requestable) {
+        if (realEquipment) {
+            statusElement.classList.add(
+                Number(card.dataset.availableCount || 0) > 0
+                    ? "is-available"
+                    : "is-busy"
+            );
+        } else {
 
             statusElement.classList.add(
                 available
@@ -338,11 +391,14 @@ document.addEventListener("DOMContentLoaded", () => {
         bookingFeedback.replaceChildren();
 
         // Demo cards cannot create real reservations.
-        showBooking.disabled = !requestable;
+        showBooking.disabled = !bookable;
 
-        busyHint.hidden = requestable;
+        busyHint.hidden = bookable;
 
-        if (!requestable) {
+        if (!bookable && realEquipment) {
+            busyHint.textContent =
+                "Bu ekipman türü için fiziksel cihaz bulunmuyor.";
+        } else if (!bookable) {
 
             busyHint.textContent =
                 "Bu örnek cihazla gerçek rezervasyon oluşturulamaz. " +
@@ -350,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         bookingEquipmentId.value =
-            requestable ? card.dataset.id : "";
+            bookable ? card.dataset.id : "";
 
         detailsDialog.showModal();
     }
@@ -416,10 +472,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showBooking.addEventListener("click", () => {
 
-        // Only real H2 equipment may be booked.
+        // Only real H2 equipment with physical units may be booked.
         if (
             !activeCard ||
-            activeCard.dataset.status !== "requestable" ||
+            activeCard.dataset.bookable !== "true" ||
+            Number(activeCard.dataset.totalCount) < 1 ||
             !/^[1-9]\d*$/.test(
                 activeCard.dataset.id || ""
             )
@@ -431,6 +488,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!signedIn) {
 
             detailsDialog.close();
+            pendingReservationResumeUrl =
+                "/ekipmanlar?resumeReservation"
+                + `&equipmentId=${encodeURIComponent(
+                    activeCard.dataset.id
+                )}`;
             showLogin();
 
             return;
@@ -550,8 +612,50 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function handleReservationResume() {
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        if (!params.has("resumeReservation")) {
+            return;
+        }
+
+        if (!signedIn) {
+            showLogin();
+            return;
+        }
+
+        const equipmentId = params.get("equipmentId");
+        const card = cards.find(item =>
+            item.dataset.id === equipmentId &&
+            item.dataset.bookable === "true"
+        );
+
+        if (!card) {
+            return;
+        }
+
+        showDetails(card);
+        showBooking.click();
+
+        const resumedStartDate = params.get("startDate");
+        const resumedEndDate = params.get("endDate");
+
+        if (resumedStartDate) {
+            startDate.value = resumedStartDate;
+            endDate.min = resumedStartDate;
+        }
+
+        if (resumedEndDate) {
+            endDate.value = resumedEndDate;
+        }
+    }
+
     
     updateCatalog();
     handleLoginError();
+    handleReservationResume();
 
 });

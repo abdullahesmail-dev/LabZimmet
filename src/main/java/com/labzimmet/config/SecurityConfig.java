@@ -2,6 +2,7 @@
 package com.labzimmet.config;
 
 import com.labzimmet.entity.AppUser;
+import com.labzimmet.controller.ReservationRequestController;
 import com.labzimmet.repository.AppUserRepository;
 
 import jakarta.servlet.DispatcherType;
@@ -18,6 +19,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 
 import java.util.Locale;
 
@@ -71,7 +75,7 @@ public class SecurityConfig {
 .requestMatchers(
     HttpMethod.POST,
     "/rezervasyonlar"
-).hasRole("STUDENT")
+).permitAll()
 
 
 .requestMatchers(
@@ -90,8 +94,8 @@ public class SecurityConfig {
 .formLogin(form -> form
     .loginPage("/ekipmanlar")
     .loginProcessingUrl("/login")
-    .defaultSuccessUrl("/ekipmanlar")
-    .failureUrl("/ekipmanlar?loginError")
+    .successHandler(reservationResumeSuccessHandler())
+    .failureHandler(reservationLoginFailureHandler())
     .permitAll()
 )
 .logout(logout -> logout
@@ -100,6 +104,80 @@ public class SecurityConfig {
 );
 
         return http.build();
+    }
+
+    private AuthenticationSuccessHandler reservationResumeSuccessHandler() {
+        SavedRequestAwareAuthenticationSuccessHandler savedRequestHandler =
+            new SavedRequestAwareAuthenticationSuccessHandler();
+        savedRequestHandler.setDefaultTargetUrl("/ekipmanlar");
+
+        return (request, response, authentication) -> {
+            var session = request.getSession(false);
+            Object target = session == null
+                ? null
+                : session.getAttribute(
+                    ReservationRequestController
+                        .LOGIN_REDIRECT_SESSION_ATTRIBUTE
+                );
+
+            String redirectUrl = target instanceof String savedUrl
+                ? savedUrl
+                : request.getParameter("reservationRedirect");
+
+            if (isReservationResumeUrl(redirectUrl)) {
+                if (session != null) {
+                    session.removeAttribute(
+                    ReservationRequestController
+                        .LOGIN_REDIRECT_SESSION_ATTRIBUTE
+                    );
+                }
+                response.sendRedirect(
+                    request.getContextPath() + redirectUrl
+                );
+                return;
+            }
+
+            savedRequestHandler.onAuthenticationSuccess(
+                request,
+                response,
+                authentication
+            );
+        };
+    }
+
+    private boolean isReservationResumeUrl(String target) {
+        return target != null
+            && target.matches(
+                "/ekipmanlar\\?resumeReservation(?:&equipmentId=[1-9]\\d*)?"
+                    + "(?:&startDate=\\d{4}-\\d{2}-\\d{2})?"
+                    + "(?:&endDate=\\d{4}-\\d{2}-\\d{2})?"
+            );
+    }
+
+    private AuthenticationFailureHandler reservationLoginFailureHandler() {
+        return (request, response, exception) -> {
+            var session = request.getSession(false);
+            Object target = session == null
+                ? null
+                : session.getAttribute(
+                    ReservationRequestController
+                        .LOGIN_REDIRECT_SESSION_ATTRIBUTE
+                );
+
+            if (target instanceof String redirectUrl
+                    && isReservationResumeUrl(redirectUrl)) {
+                response.sendRedirect(
+                    request.getContextPath()
+                        + redirectUrl
+                        + "&loginError"
+                );
+                return;
+            }
+
+            response.sendRedirect(
+                request.getContextPath() + "/ekipmanlar?loginError"
+            );
+        };
     }
     // Kullanıcıları H2 veritabanından yükle
     @Bean
