@@ -7,15 +7,23 @@ import com.labzimmet.service.ReservationService;
 
 import java.time.LocalDate;
 
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class ReservationRequestController {
+
+    public static final String LOGIN_REDIRECT_SESSION_ATTRIBUTE =
+        "reservationLoginRedirect";
 
     private final ReservationService reservationService;
     private final AppUserRepository userRepository;
@@ -43,12 +51,33 @@ public class ReservationRequestController {
             LocalDate endDate,
 
             Authentication authentication,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            HttpSession session) {
 
         if (authentication == null ||
-                !authentication.isAuthenticated()) {
+                !authentication.isAuthenticated() ||
+                authentication instanceof AnonymousAuthenticationToken) {
 
-            return "redirect:/ekipmanlar";
+            String resumeUrl = "/ekipmanlar?resumeReservation"
+                + "&equipmentId=" + equipmentId
+                + "&startDate=" + startDate
+                + "&endDate=" + endDate;
+
+            session.setAttribute(
+                LOGIN_REDIRECT_SESSION_ATTRIBUTE,
+                resumeUrl
+            );
+
+            return "redirect:" + resumeUrl;
+        }
+
+        boolean isStudent = authentication.getAuthorities().stream()
+            .anyMatch(authority ->
+                "ROLE_STUDENT".equals(authority.getAuthority())
+            );
+
+        if (!isStudent) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
         try {
@@ -63,6 +92,10 @@ public class ReservationRequestController {
                         "Öğrenci hesabı bulunamadı."
                     )
                 );
+
+            if (student.getRole() != AppUser.Role.STUDENT) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
 
             // Save a real reservation in H2.
             reservationService.createPendingReservation(

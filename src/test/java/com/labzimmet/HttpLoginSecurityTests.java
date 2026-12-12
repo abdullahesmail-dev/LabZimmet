@@ -3,6 +3,8 @@ package com.labzimmet;
 
 import com.labzimmet.service.UserService;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -121,6 +123,34 @@ void shouldInvalidateSessionOnLogout() throws Exception {
 
     // 5. Oturum artık geçersiz olmalı
     assertTrue(session.isInvalid());
+}
+
+@Test
+void shouldResumeReservationAfterLoginWithRedirect() throws Exception {
+
+    // 1. Test öğrencisini oluştur
+    userService.registerStudent(
+        "Resume Test Student",
+        "resume-student@example.com",
+        "SecurePassword123!"
+    );
+
+    String resumeUrl = "/ekipmanlar?resumeReservation"
+        + "&equipmentId=1"
+        + "&startDate=" + LocalDate.now().plusDays(2)
+        + "&endDate=" + LocalDate.now().plusDays(3);
+
+    // 2. reservationRedirect ile giriş yap
+    mockMvc.perform(
+            post("/login")
+                .with(csrf())
+                .param("username", "resume-student@example.com")
+                .param("password", "SecurePassword123!")
+                .param("reservationRedirect", resumeUrl)
+        )
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl(resumeUrl))
+        .andExpect(authenticated().withRoles("STUDENT"));
 }
 
 }

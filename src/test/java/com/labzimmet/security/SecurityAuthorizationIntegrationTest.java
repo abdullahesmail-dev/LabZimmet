@@ -153,18 +153,23 @@ class SecurityAuthorizationIntegrationTest {
     void anonymousUserCannotCreateReservation()
             throws Exception {
 
+        String startDate = LocalDate.now().plusDays(2).toString();
+        String endDate = LocalDate.now().plusDays(3).toString();
+
         mvc.perform(
             post("/rezervasyonlar")
                 .with(csrf())
                 .param("equipmentId", "1")
-                .param("startDate",
-                    LocalDate.now().plusDays(2).toString())
-                .param("endDate",
-                    LocalDate.now().plusDays(3).toString())
+                .param("startDate", startDate)
+                .param("endDate", endDate)
         )
         .andExpect(status().is3xxRedirection())
         .andExpect(
-            redirectedUrl("/ekipmanlar")
+            redirectedUrl(
+                "/ekipmanlar?resumeReservation&equipmentId=1"
+                    + "&startDate=" + startDate
+                    + "&endDate=" + endDate
+            )
         );
     }
 
