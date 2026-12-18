@@ -196,8 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (response.status === 413) {
 
                 throw new Error(
-                    "Fotoğraf dosyası sunucu " +
-                    "boyut sınırını aşıyor."
+                    body?.message ||
+                    "Dosya boyutu en fazla 5 MB olabilir."
                 );
             }
 
@@ -387,6 +387,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Fotoğraf seçilmedi.";
         }
 
+        if (file.size > MAX_PHOTO_BYTES) {
+            return "Dosya boyutu en fazla 5 MB olabilir.";
+        }
+
         const allowedTypes = [
             "image/jpeg",
             "image/png",
@@ -401,10 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (
-            file.size < 1 ||
-            file.size > MAX_PHOTO_BYTES
-        ) {
+        if (file.size < 1) {
 
             return "Fotoğraf en fazla 5 MB olmalıdır.";
         }

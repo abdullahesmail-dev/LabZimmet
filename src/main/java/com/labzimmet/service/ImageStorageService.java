@@ -16,6 +16,9 @@ import java.util.UUID;
 @Service
 public class ImageStorageService {
 
+    public static final String MAX_SIZE_ERROR_MESSAGE =
+        "Dosya boyutu en fazla 5 MB olabilir.";
+
     private static final int MAX_SIZE =
         5 * 1024 * 1024;
 
@@ -40,7 +43,7 @@ public class ImageStorageService {
 
         if (file.getSize() > MAX_SIZE) {
             throw new IllegalArgumentException(
-                "Fotoğraf en fazla 5 MB olabilir."
+                MAX_SIZE_ERROR_MESSAGE
             );
         }
 
