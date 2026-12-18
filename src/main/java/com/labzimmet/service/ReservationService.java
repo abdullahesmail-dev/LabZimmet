@@ -98,6 +98,7 @@ public class ReservationService {
                 equipmentId,
                 startDate,
                 endDate,
+                LocalDate.now(),
                 Reservation.Status.APPROVED,
                 Reservation.Status.CHECKED_OUT
             );
@@ -169,6 +170,7 @@ public class ReservationService {
                 equipment.getId(),
                 reservation.getStartDate(),
                 reservation.getEndDate(),
+                LocalDate.now(),
                 Reservation.Status.APPROVED,
                 Reservation.Status.CHECKED_OUT
             );
@@ -185,6 +187,22 @@ public class ReservationService {
             .orElseThrow(() -> new IllegalArgumentException(
                 "Cihaz bulunamadı."
             ));
+
+        long unavailableReservations = unitRepository
+            .countUnavailableReservationsForUnitAndDateRange(
+                unit.getId(),
+                reservation.getStartDate(),
+                reservation.getEndDate(),
+                LocalDate.now(),
+                Reservation.Status.APPROVED,
+                Reservation.Status.CHECKED_OUT
+            );
+
+        if (unavailableReservations > 0) {
+            throw new IllegalStateException(
+                "Seçilen cihaz bu tarihler için uygun değil."
+            );
+        }
 
         // Seçilen cihazın ekipman türünü kontrol et
         if (!equipment.getId().equals(unit.getEquipment().getId())) {

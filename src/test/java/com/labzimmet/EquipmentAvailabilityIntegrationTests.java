@@ -138,6 +138,191 @@ class EquipmentAvailabilityIntegrationTests {
     }
 
     @Test
+    void checkedOutUnitCanBeRequestedAfterExpectedReturnDate()
+            throws Exception {
+
+        Equipment equipment = createEquipment("Future Checkout Device");
+        AppUser student = createStudent();
+        EquipmentUnit unit = createUnit(equipment, "FUTURE-CHECKOUT-001");
+        LocalDate today = LocalDate.now();
+        createCheckedOutReservation(
+            student,
+            equipment,
+            unit,
+            today.minusDays(2),
+            today.plusDays(1)
+        );
+
+        mvc.perform(post("/rezervasyonlar")
+                .with(SecurityMockMvcRequestPostProcessors.user(student.getEmail())
+                    .roles("STUDENT"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .param("equipmentId", equipment.getId().toString())
+                .param("startDate", today.plusDays(10).toString())
+                .param("endDate", today.plusDays(12).toString()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/rezervasyonlar?created"));
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+            2,
+            reservationRepository
+                .findByStudent_IdOrderByCreatedAtDesc(student.getId())
+                .size()
+        );
+    }
+
+    @Test
+    void checkedOutUnitRejectsRequestOverlappingExpectedReturnDate()
+            throws Exception {
+
+        Equipment equipment = createEquipment("Overlapping Checkout Device");
+        AppUser student = createStudent();
+        EquipmentUnit unit = createUnit(equipment, "OVERLAPPING-CHECKOUT-001");
+        LocalDate today = LocalDate.now();
+        createCheckedOutReservation(
+            student,
+            equipment,
+            unit,
+            today.minusDays(2),
+            today.plusDays(1)
+        );
+
+        mvc.perform(post("/rezervasyonlar")
+                .with(SecurityMockMvcRequestPostProcessors.user(student.getEmail())
+                    .roles("STUDENT"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .param("equipmentId", equipment.getId().toString())
+                .param("startDate", today.plusDays(1).toString())
+                .param("endDate", today.plusDays(3).toString()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/ekipmanlar?bookingError"))
+            .andExpect(flash().attribute(
+                "lzReservationError",
+                "Seçilen tarihlerde uygun fiziksel cihaz bulunmuyor."
+            ));
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+            1,
+            reservationRepository
+                .findByStudent_IdOrderByCreatedAtDesc(student.getId())
+                .size()
+        );
+    }
+
+    @Test
+    void overdueCheckedOutUnitRejectsFutureRequest()
+            throws Exception {
+
+        Equipment equipment = createEquipment("Overdue Checkout Device");
+        AppUser student = createStudent();
+        EquipmentUnit unit = createUnit(equipment, "OVERDUE-CHECKOUT-001");
+        LocalDate today = LocalDate.now();
+        createCheckedOutReservation(
+            student,
+            equipment,
+            unit,
+            today.minusDays(5),
+            today.minusDays(2)
+        );
+
+        mvc.perform(post("/rezervasyonlar")
+                .with(SecurityMockMvcRequestPostProcessors.user(student.getEmail())
+                    .roles("STUDENT"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .param("equipmentId", equipment.getId().toString())
+                .param("startDate", today.plusDays(10).toString())
+                .param("endDate", today.plusDays(12).toString()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/ekipmanlar?bookingError"))
+            .andExpect(flash().attribute(
+                "lzReservationError",
+                "Seçilen tarihlerde uygun fiziksel cihaz bulunmuyor."
+            ));
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+            1,
+            reservationRepository
+                .findByStudent_IdOrderByCreatedAtDesc(student.getId())
+                .size()
+        );
+    }
+
+    @Test
+    void approvalRejectsSelectedOverdueUnitEvenWhenAnotherUnitIsAvailable() {
+
+        Equipment equipment = createEquipment("Approval Overdue Device");
+        AppUser student = createStudent();
+        EquipmentUnit overdueUnit = createUnit(equipment, "APPROVAL-OVERDUE-001");
+        createUnit(equipment, "APPROVAL-OVERDUE-002");
+        LocalDate today = LocalDate.now();
+        createCheckedOutReservation(
+            student,
+            equipment,
+            overdueUnit,
+            today.minusDays(5),
+            today.minusDays(2)
+        );
+        Reservation pending = reservationRepository.saveAndFlush(
+            new Reservation(
+                student,
+                equipment,
+                today.plusDays(10),
+                today.plusDays(12)
+            )
+        );
+
+        IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> reservationService.approveReservation(
+                pending.getId(),
+                overdueUnit.getId()
+            )
+        );
+        org.junit.jupiter.api.Assertions.assertEquals(
+            "Seçilen cihaz bu tarihler için uygun değil.",
+            exception.getMessage()
+        );
+    }
+
+    @Test
+    void approvalAcceptsSelectedUnitAfterCheckoutExpectedReturnDate() {
+
+        Equipment equipment = createEquipment("Approval Future Device");
+        AppUser student = createStudent();
+        EquipmentUnit unit = createUnit(equipment, "APPROVAL-FUTURE-001");
+        LocalDate today = LocalDate.now();
+        createCheckedOutReservation(
+            student,
+            equipment,
+            unit,
+            today.minusDays(2),
+            today.plusDays(1)
+        );
+        Reservation pending = reservationRepository.saveAndFlush(
+            new Reservation(
+                student,
+                equipment,
+                today.plusDays(10),
+                today.plusDays(12)
+            )
+        );
+
+        Reservation approved = reservationService.approveReservation(
+            pending.getId(),
+            unit.getId()
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+            Reservation.Status.APPROVED,
+            approved.getStatus()
+        );
+        org.junit.jupiter.api.Assertions.assertEquals(
+            unit.getId(),
+            approved.getEquipmentUnit().getId()
+        );
+    }
+
+    @Test
     void catalogShowsUnitsAvailableTodayExcludingApprovedAndOpenCheckouts()
             throws Exception {
 
@@ -248,6 +433,24 @@ class EquipmentAvailabilityIntegrationTests {
         return unitRepository.saveAndFlush(
             new EquipmentUnit(code, equipment)
         );
+    }
+
+    private Reservation createCheckedOutReservation(
+            AppUser student,
+            Equipment equipment,
+            EquipmentUnit unit,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        Reservation reservation = new Reservation(
+            student,
+            equipment,
+            startDate,
+            endDate
+        );
+        reservation.approve(unit);
+        reservation.checkOut();
+        return reservationRepository.saveAndFlush(reservation);
     }
 
     private void approve(

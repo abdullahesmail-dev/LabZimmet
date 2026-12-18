@@ -74,11 +74,17 @@ public interface EquipmentUnitRepository
               FROM Reservation r
               WHERE r.equipmentUnit = u
                 AND (
-                    r.status = :checkedOutStatus
-                    OR (
+                    (
                         r.status = :approvedStatus
                         AND r.startDate <= :endDate
                         AND r.endDate >= :startDate
+                    )
+                    OR (
+                        r.status = :checkedOutStatus
+                        AND (
+                            r.endDate >= :startDate
+                            OR r.endDate < :today
+                        )
                     )
                 )
           )
@@ -87,6 +93,35 @@ public interface EquipmentUnitRepository
         @Param("equipmentId") Long equipmentId,
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate,
+        @Param("today") LocalDate today,
+        @Param("approvedStatus") Reservation.Status approvedStatus,
+        @Param("checkedOutStatus") Reservation.Status checkedOutStatus
+    );
+
+    @Query("""
+        SELECT COUNT(r.id)
+        FROM Reservation r
+        WHERE r.equipmentUnit.id = :equipmentUnitId
+          AND (
+              (
+                  r.status = :approvedStatus
+                  AND r.startDate <= :endDate
+                  AND r.endDate >= :startDate
+              )
+              OR (
+                  r.status = :checkedOutStatus
+                  AND (
+                      r.endDate >= :startDate
+                      OR r.endDate < :today
+                  )
+              )
+          )
+        """)
+    long countUnavailableReservationsForUnitAndDateRange(
+        @Param("equipmentUnitId") Long equipmentUnitId,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate,
+        @Param("today") LocalDate today,
         @Param("approvedStatus") Reservation.Status approvedStatus,
         @Param("checkedOutStatus") Reservation.Status checkedOutStatus
     );
