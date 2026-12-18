@@ -196,8 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (response.status === 413) {
 
                 throw new Error(
-                    "Fotoğraf dosyası sunucu " +
-                    "boyut sınırını aşıyor."
+                    body?.message ||
+                    "Dosya boyutu en fazla 5 MB olabilir."
                 );
             }
 
@@ -387,6 +387,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Fotoğraf seçilmedi.";
         }
 
+        if (file.size > MAX_PHOTO_BYTES) {
+            return "Dosya boyutu en fazla 5 MB olabilir.";
+        }
+
         const allowedTypes = [
             "image/jpeg",
             "image/png",
@@ -401,10 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (
-            file.size < 1 ||
-            file.size > MAX_PHOTO_BYTES
-        ) {
+        if (file.size < 1) {
 
             return "Fotoğraf en fazla 5 MB olmalıdır.";
         }
@@ -1021,6 +1022,22 @@ document.addEventListener("DOMContentLoaded", () => {
             let pendingPhoto = null;
             let editorPreviewUrl = null;
 
+            function showEditorPhotoError(
+                message,
+                status = "Fotoğraf yüklenemedi"
+            ) {
+
+                photoStatus.textContent =
+                    status;
+
+                photoHelp.textContent = message;
+
+                photoHelp.classList.add(
+                    "adm-feedback",
+                    "is-error"
+                );
+            }
+
             function resetEditorPhoto() {
 
                 if (editorPreviewUrl) {
@@ -1049,6 +1066,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 photoHelp.textContent =
                     "JPG, PNG veya WebP · En fazla 5 MB";
+
+                photoHelp.classList.remove(
+                    "adm-feedback",
+                    "is-error"
+                );
             }
 
             function closeEditor() {
@@ -1153,12 +1175,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     if (error) {
 
-                        setFeedback(
-                            error,
-                            true
-                        );
+                        resetEditorPhoto();
 
-                        editPhotoInput.value = "";
+                        showEditorPhotoError(
+                            error,
+                            "Fotoğraf kabul edilmedi"
+                        );
 
                         return;
                     }
@@ -1191,6 +1213,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     photoHelp.textContent =
                         file.name;
+
+                    photoHelp.classList.remove(
+                        "adm-feedback",
+                        "is-error"
+                    );
 
                     setFeedback("");
                 }
@@ -1299,6 +1326,10 @@ document.addEventListener("DOMContentLoaded", () => {
                                 );
 
                             } catch (error) {
+
+                                showEditorPhotoError(
+                                    error.message
+                                );
 
                                 setFeedback(
                                     "Ad ve model kaydedildi; " +
