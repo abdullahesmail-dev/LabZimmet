@@ -158,21 +158,16 @@
 
         <a href="/rezervasyonlar">
             <span aria-hidden="true">▤</span>
-            Rezervasyonlar
+            Rezervasyonlarım
         </a>
 
-        <span class="is-unavailable">
+        <a th:if="${lzAdminMenuVisible}" th:href="@{/yonetim}">
             <span aria-hidden="true">⚙</span>
             Yönetim Paneli
-            <small>Hazırlanıyor</small>
-        </span>
+        </a>
 
     </nav>
 
-    <p class="lz-drawer-note">
-        Diğer sayfalar tamamlandığında
-        buradan erişilebilir olacak.
-    </p>
 </dialog>
 
 <!-- MAIN -->
@@ -267,8 +262,9 @@
                               data-search=${equipment.name + ' ' + equipment.model},
                               data-description=${equipment.name + ' — ' + equipment.model}">
 
-                <div class="lz-product-media">
+                <div th:id="|rz-ekipman-${equipment.id}|" style="scroll-margin-top: 120px" class="lz-product-media">
 
+                    <th:block th:fragment="lzEquipmentPhoto(equipment)">
                     <!-- UPLOADED IMAGE -->
                     <img th:if="${equipment.imageFilename != null}"
                          th:src="@{/uploads/equipment/{file}(file=${equipment.imageFilename})}"
@@ -327,6 +323,7 @@
                             <path d="M18 22h28M18 31h20M18 40h16"/>
                         </svg>
                     </div>
+                    </th:block>
 
                 </div>
 

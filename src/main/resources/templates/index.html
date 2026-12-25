@@ -16,6 +16,8 @@
     <link rel="stylesheet"
           th:href="@{/css/style.css(v=4)}"
           href="/css/style.css?v=4">
+    <link rel="stylesheet" href="/css/home-layout.css" th:href="@{/css/home-layout.css}">
+    <script defer src="/js/home-layout.js" th:src="@{/js/home-layout.js}"></script>
 </head>
 
 <body>
@@ -24,7 +26,7 @@
          NAVIGATION
     ====================================== -->
 
-    <header class="site-header">
+    <header data-lz-home-bar="" class="site-header">
 
         <nav class="navigation container"
              aria-label="Ana menü">
@@ -52,7 +54,7 @@
                     Rezervasyonlarım
                 </a>
 
-                <a href="/yonetim">
+                <a th:if="${lzAdminMenuVisible}" th:href="@{/yonetim}">
                     Yönetim Paneli
                 </a>
 
@@ -74,9 +76,9 @@
 
             <!-- LEFT CONTENT -->
 
-            <div class="hero-content">
+            <div data-lz-home-copy="" class="hero-content">
 
-                <span class="eyebrow">
+                <span data-lz-home-intro-label="" class="eyebrow">
                     LABORATUVAR EKİPMAN YÖNETİMİ
                 </span>
 
@@ -137,25 +139,21 @@
 
             <!-- RIGHT EQUIPMENT PREVIEW -->
 
-            <div class="hero-preview">
+            <div data-lz-home-card="" class="hero-preview">
 
                 <div class="preview-top">
 
                     <div>
 
-                        <span class="preview-eyebrow">
+                        <span data-lz-home-card-label="" class="preview-eyebrow">
                             EKİPMAN ÖNİZLEMESİ
                         </span>
 
-                        <h2>
-                            Laboratuvar ekipmanı
-                        </h2>
+                        <h2 th:text="${featuredEquipment == null ? 'Ekipman Kataloğu' : 'Öne Çıkan Ekipman'}">Ekipman Kataloğu</h2>
 
                     </div>
 
-                    <span class="preview-demo-label">
-                        Demo
-                    </span>
+
 
                 </div>
 
@@ -164,10 +162,14 @@
 
                 <div class="preview-image">
 
-                    <img
-                        th:src="@{/images/Raspberry_Pi_5.jpeg}"
-                        src="/images/Raspberry_Pi_5.jpeg"
-                        alt="Raspberry Pi 5 geliştirme kartı">
+                    <th:block th:if="${featuredEquipment != null}">
+                        <th:block th:replace="~{equipment :: lzEquipmentPhoto(${featuredEquipment})}"></th:block>
+                    </th:block>
+                    <svg th:if="${featuredEquipment == null}" aria-hidden="true" width="80" height="80"
+                         viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="13" width="46" height="38" rx="5"/>
+                        <path d="M18 22h28M18 31h20M18 40h16"/>
+                    </svg>
 
                 </div>
 
@@ -180,35 +182,31 @@
 
                         <div>
 
-                            <span class="preview-category">
-                                Tek kartlı bilgisayar
-                            </span>
+                            <span class="preview-category"
+                                  th:if="${featuredEquipment != null and !#strings.isEmpty(featuredEquipment.model) and featuredEquipment.model != featuredEquipment.name}"
+                                  th:text="${featuredEquipment.model}"></span>
 
-                            <h3>
-                                Raspberry Pi 5
-                            </h3>
-
+                            <h3 th:text="${featuredEquipment != null ? featuredEquipment.name : 'Henüz kayıtlı ekipman yok'}">Ekipman</h3>
                         </div>
 
-                        <span class="preview-status">
-                            Mevcut
-                        </span>
-
+                        <th:block th:if="${featuredAvailability != null}">
+                            <span th:class="${featuredAvailability.availableCount > 0 ? 'preview-status' : 'preview-small-note'}"
+                                  th:text="${featuredAvailability.totalCount == 0
+                                      ? 'Stokta yok'
+                                      : (featuredAvailability.availableCount > 0
+                                          ? 'Bugün uygun: ' + featuredAvailability.availableCount + ' / ' + featuredAvailability.totalCount
+                                          : 'Bugün uygun değil: 0 / ' + featuredAvailability.totalCount)}">
+                            </span>
+                        </th:block>
                     </div>
 
-                    <p class="preview-description">
-
-                        Programlama, sensör bağlantıları
-                        ve IoT uygulamaları için
-                        kullanılan geliştirme kartı.
-
-                    </p>
+                    <p class="preview-description" th:text="${featuredEquipment == null
+                            ? 'Yeni ekipmanlar eklendiğinde burada görüntülenecektir.'
+                            : 'İstediğiniz tarihler için uygunluğu katalogdan kontrol edebilirsiniz.'}"></p>
 
                     <div class="preview-bottom">
 
-                        <span class="preview-small-note">
-                            Örnek ekipman bilgisi
-                        </span>
+
 
                         <a href="/ekipmanlar"
                            class="preview-action">
@@ -367,7 +365,7 @@
                         <p>
 
                             Kullanım tarihlerini belirleyerek
-                            demo rezervasyon talebi
+                            rezervasyon talebi
                             oluşturun ve taleplerinizin
                             durumunu görüntüleyin.
 
@@ -426,7 +424,7 @@
                             Stok Yönetimi
                         </h3>
 
-                        <p>
+                        <p th:if="${lzAdminMenuVisible}">
 
                             Yönetim panelinde yeni
                             ekipman ekleyin, mevcut
@@ -434,8 +432,11 @@
                             stok miktarlarını artırın.
 
                         </p>
+                        <p th:unless="${lzAdminMenuVisible}">
+                            Katalogdaki ekipman ve stok bilgilerini laboratuvar yöneticileri günceller.
+                        </p>
 
-                        <a href="/yonetim"
+                        <a th:if="${lzAdminMenuVisible}" th:href="@{/yonetim}"
                            class="service-button"
                            aria-label="Ekipman yönetim panelini aç">
 
@@ -490,7 +491,7 @@
                     Rezervasyonlarım
                 </a>
 
-                <a href="/yonetim">
+                <a th:if="${lzAdminMenuVisible}" th:href="@{/yonetim}">
                     Yönetim Paneli
                 </a>
 
@@ -506,7 +507,7 @@
             </span>
 
             <span>
-                Arayüz demosu
+                Laboratuvar Ekipman Yönetim Sistemi
             </span>
 
         </div>

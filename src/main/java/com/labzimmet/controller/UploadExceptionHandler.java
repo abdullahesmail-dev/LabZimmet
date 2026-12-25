@@ -18,7 +18,7 @@ public class UploadExceptionHandler {
             maxUploadSizeExceeded(MaxUploadSizeExceededException exception) {
 
         return ResponseEntity
-            .status(HttpStatus.PAYLOAD_TOO_LARGE)
+            .status(HttpStatus.CONTENT_TOO_LARGE)
             .body(Map.of(
                 "message",
                 ImageStorageService.MAX_SIZE_ERROR_MESSAGE

@@ -24,7 +24,7 @@ class EquipmentPhotoUploadExceptionTests {
             throws Exception {
 
         mvc.perform(post("/yonetim/api/test-upload"))
-            .andExpect(status().isPayloadTooLarge())
+            .andExpect(status().isContentTooLarge())
             .andExpect(content().json(
                 "{\"message\":\"Dosya boyutu en fazla 5 MB olabilir.\"}"
             ));
