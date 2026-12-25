@@ -13,8 +13,9 @@
     <link rel="stylesheet"
           th:href="@{/css/reservations.css}"
           href="/css/reservations.css">
+    <link rel="stylesheet" href="/css/student-reservations.css" th:href="@{/css/student-reservations.css}">
 </head>
-<body>
+<body data-rz-page="">
 
 <!-- HEADER -->
 <header class="reservation-header">
@@ -66,7 +67,7 @@
 </header>
 
 <!-- MAIN CONTENT -->
-<main class="reservation-page">
+<main data-rz-root="" class="reservation-page">
 
     <!-- PAGE HEADING -->
     <div class="reservation-heading">
@@ -102,37 +103,10 @@
     </div>
 
     <!-- PAGE LAYOUT -->
-    <div class="reservation-layout">
+    <div data-rz-flat="" class="reservation-layout">
 
         <!-- RESERVATION GUIDE -->
-        <aside class="reservation-guide">
 
-            <h2>Rezervasyon süreci</h2>
-
-            <ol>
-                <li>
-                    <strong>Talep oluştur</strong>
-                    <p>
-                        Ekipmanı ve kullanım tarihlerini seçin.
-                    </p>
-                </li>
-
-                <li>
-                    <strong>Onay bekle</strong>
-                    <p>
-                        Laboratuvar sorumlusu talebi inceler.
-                    </p>
-                </li>
-
-                <li>
-                    <strong>Sonucu takip et</strong>
-                    <p>
-                        Talebiniz onaylanabilir veya reddedilebilir.
-                    </p>
-                </li>
-            </ol>
-
-        </aside>
 
         <!-- REAL RESERVATIONS FROM H2 -->
         <section class="reservation-content"
@@ -192,7 +166,7 @@
                  aria-label="Kayıtlı rezervasyonlar"
                  th:if="${!#lists.isEmpty(reservations)}">
 
-                <article class="reservation-item"
+                <article data-rz-item="" class="reservation-item"
                          th:each="reservation : ${reservations}">
 
                     <!-- CARD HEADER -->
@@ -204,7 +178,7 @@
                                 RZ-1
                             </span>
 
-                            <h3 th:text="${reservation.equipment.name}">
+                            <h3 data-rz-name="" th:text="${reservation.equipment.name}">
                                 Ekipman adı
                             </h3>
                         </div>
@@ -252,7 +226,7 @@
                         <div>
                             <span>Başlangıç tarihi</span>
 
-                            <strong th:text="${#temporals.format(reservation.startDate, 'dd.MM.yyyy')}">
+                            <strong data-rz-start="" th:text="${#temporals.format(reservation.startDate, 'dd.MM.yyyy')}">
                                 25.11.2026
                             </strong>
                         </div>
@@ -260,7 +234,7 @@
                         <div>
                             <span>Bitiş tarihi</span>
 
-                            <strong th:text="${#temporals.format(reservation.endDate, 'dd.MM.yyyy')}">
+                            <strong data-rz-end="" th:text="${#temporals.format(reservation.endDate, 'dd.MM.yyyy')}">
                                 26.11.2026
                             </strong>
                         </div>
@@ -387,7 +361,13 @@
 
                     </div>
 
-                </article>
+
+                <div hidden data-rz-source="" th:attr="data-number=${reservation.id}, data-equipment=${reservation.equipment?.id}" data-direct="">
+                    <th:block th:if="${reservation.equipment != null}">
+                        <th:block th:replace="~{equipment :: lzEquipmentPhoto(${reservation.equipment})}"></th:block>
+                    </th:block>
+                </div>
+            </article>
 
             </div>
 
@@ -397,5 +377,53 @@
 
 </main>
 
+
+<!-- Student reservation tools. Buttons only filter the current student's cards. -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="rz-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+    <symbol id="rz-date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3 10h18"/></symbol>
+    <symbol id="rz-pen" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1Zm10-10 4 4"/></symbol>
+    <symbol id="rz-pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></symbol>
+    <symbol id="rz-returned" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="rz-negative" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="rz-active" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="rz-sort" viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h7"/></symbol>
+    <symbol id="rz-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<template id="rz-tools">
+    <div class="rz-toolbar">
+        <div class="rz-tabs" role="group" aria-label="Rezervasyon durumu">
+            <button type="button" data-group="all" aria-pressed="true">Tümü <span>0</span></button>
+            <button type="button" data-group="pending" aria-pressed="false">Beklemede <span>0</span></button>
+            <button type="button" data-group="active" aria-pressed="false" hidden>Aktif <span>0</span></button>
+            <button type="button" data-group="past" aria-pressed="false">Geçmiş <span>0</span></button>
+        </div>
+        <label class="rz-sort">
+            <svg class="rz-icon" aria-hidden="true"><use href="#rz-sort"/></svg>
+            <select aria-label="Rezervasyon sıralaması">
+                <option value="new">En yeni</option>
+                <option value="old">En eski</option>
+            </select>
+            <svg class="rz-icon" aria-hidden="true"><use href="#rz-down"/></svg>
+        </label>
+    </div>
+    <p class="rz-none" role="status" hidden>Bu grupta rezervasyon bulunmuyor.</p>
+</template>
+<template id="rz-overview">
+    <div class="rz-head">
+        <span class="rz-code"></span>
+        <span class="rz-state"></span>
+    </div>
+    <div class="rz-image"></div>
+    <h3 class="rz-name"></h3>
+    <div class="rz-dates">
+        <div class="rz-date"><svg class="rz-icon" aria-hidden="true"><use href="#rz-date"/></svg><span>Başlangıç</span><strong></strong></div>
+        <div class="rz-date"><svg class="rz-icon" aria-hidden="true"><use href="#rz-date"/></svg><span>Bitiş</span><strong></strong></div>
+    </div>
+</template>
+<template id="rz-jump">
+    <a class="rz-catalog" href="/ekipmanlar" th:href="@{/ekipmanlar}">Ekipmanları Gör <svg class="rz-icon" aria-hidden="true"><use href="#rz-arrow"/></svg></a>
+</template>
+<script defer src="/js/student-reservations.js" th:src="@{/js/student-reservations.js}"></script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+/* Loaded only on the home page. Keep the bar in the normal document flow. */
+[data-lz-home-bar] {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #fff;
+}
+
+html {
+    scroll-padding-top: var(--lz-bar-height, 0px);
+}
+
+/* An overflow-x:hidden page wrapper otherwise traps a sticky header. */
+[data-lz-clip-x] {
+    overflow-x: visible;
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+[data-lz-home-copy] {
+    position: relative;
+    top: var(--lz-copy-y, auto);
+}
